@@ -1,7 +1,10 @@
 // דלת הקריאה — server API
-// Public:  GET /api/files, GET /api/file/:id, GET /api/logo, GET /api/session
+// Access:  the site is closed — visitors need a valid access link
+//          (POST /api/access exchanges ?k= token for a cookie).
+// Reads:   GET /api/files, GET /api/file/:id, GET /api/logo (access or admin)
 // Admin:   POST /api/login, POST /api/logout, POST /api/files,
-//          DELETE /api/files/:id, POST /api/logo
+//          DELETE /api/files/:id, POST /api/logo,
+//          GET/POST /api/links, DELETE /api/links/:id (issue/revoke links)
 // Storage: Netlify Blobs (metadata index + file blobs). No database needed.
 // Required env var: ADMIN_PASSWORD  (set in Netlify, never in code)
 
@@ -11,6 +14,8 @@ import crypto from 'node:crypto';
 const STORE_NAME = 'delet-hakria';
 const INDEX_KEY = 'index.json';
 const LOGO_KEY = 'logo.json';
+const LINKS_KEY = 'links.json';
+const ACCESS_COOKIE = 'dh_access';
 const MAX_UPLOAD_BYTES = 5.5 * 1024 * 1024;
 const SESSION_COOKIE = 'delet_admin_session';
 const SESSION_DAYS = 30;
@@ -100,6 +105,41 @@ function sanitizeId(id) {
   return /^[\p{L}\p{N}_-]{1,80}$/u.test(id) ? id : null;
 }
 
+// --- Access links (time-limited entry links issued by the admin) ---
+
+function tokenHash(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+async function readLinks() {
+  const data = await store().get(LINKS_KEY, { type: 'json' });
+  return Array.isArray(data) ? data : [];
+}
+
+async function writeLinks(links) {
+  await store().setJSON(LINKS_KEY, links);
+}
+
+function linkIsValid(link) {
+  if (!link || link.revoked) return false;
+  if (link.expiresAt && Date.now() > link.expiresAt) return false;
+  return true;
+}
+
+async function hasAccess(req) {
+  if (isAdmin(req)) return true;
+  const cookie = req.headers.get('cookie') || '';
+  const match = cookie.match(new RegExp(`${ACCESS_COOKIE}=([^;]+)`));
+  if (!match) return false;
+  const hash = tokenHash(match[1]);
+  const links = await readLinks();
+  return links.some((l) => l.tokenHash === hash && linkIsValid(l));
+}
+
+function locked() {
+  return json({ error: 'locked', locked: true }, 401);
+}
+
 export default async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -108,7 +148,24 @@ export default async (req) => {
   try {
     // ---------- Session ----------
     if (path === '/api/session' && method === 'GET') {
-      return json({ admin: isAdmin(req) });
+      const admin = isAdmin(req);
+      return json({ admin, access: admin || (await hasAccess(req)) });
+    }
+
+    if (path === '/api/access' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const token = String(body.token || '');
+      if (!token) return locked();
+      const hash = tokenHash(token);
+      const links = await readLinks();
+      const link = links.find((l) => l.tokenHash === hash);
+      if (!linkIsValid(link)) return locked();
+      const maxAge = link.expiresAt
+        ? Math.max(0, Math.floor((link.expiresAt - Date.now()) / 1000))
+        : 365 * 24 * 60 * 60;
+      return json({ ok: true, expiresAt: link.expiresAt || null }, 200, {
+        'Set-Cookie': `${ACCESS_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`,
+      });
     }
 
     if (path === '/api/login' && method === 'POST') {
@@ -128,8 +185,9 @@ export default async (req) => {
       });
     }
 
-    // ---------- Public reads ----------
+    // ---------- Reads (valid access link or admin) ----------
     if (path === '/api/files' && method === 'GET') {
+      if (!(await hasAccess(req))) return locked();
       const index = await readIndex();
       return json({
         files: index.files.map(publicRecord),
@@ -139,6 +197,7 @@ export default async (req) => {
 
     const fileMatch = path.match(/^\/api\/file\/(.+)$/);
     if (fileMatch && method === 'GET') {
+      if (!(await hasAccess(req))) return locked();
       const id = sanitizeId(decodeURIComponent(fileMatch[1]));
       if (!id) return error('קובץ לא נמצא.', 404);
       const index = await readIndex();
@@ -160,6 +219,7 @@ export default async (req) => {
     }
 
     if (path === '/api/logo' && method === 'GET') {
+      if (!(await hasAccess(req))) return locked();
       const logo = await store().get(LOGO_KEY, { type: 'json' });
       return json({ dataUrl: logo?.dataUrl || '' });
     }
@@ -168,10 +228,65 @@ export default async (req) => {
     const isWrite =
       (path === '/api/files' && method === 'POST') ||
       (path === '/api/logo' && method === 'POST') ||
+      (path === '/api/links' && (method === 'GET' || method === 'POST')) ||
+      (/^\/api\/links\/.+$/.test(path) && method === 'DELETE') ||
       (/^\/api\/files\/.+$/.test(path) && method === 'DELETE');
 
     if (isWrite && !isAdmin(req)) {
       return error('נדרשת כניסת מנהלת.', 401);
+    }
+
+    if (path === '/api/links' && method === 'GET') {
+      const links = await readLinks();
+      return json({
+        links: links.map((l) => ({
+          id: l.id,
+          label: l.label,
+          createdAt: l.createdAt,
+          expiresAt: l.expiresAt || null,
+          revoked: !!l.revoked,
+          valid: linkIsValid(l),
+        })),
+      });
+    }
+
+    if (path === '/api/links' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      const label = String(body.label || '').trim().slice(0, 120) || 'קישור כניסה';
+      const days = body.days === null || body.days === undefined ? null : Number(body.days);
+      if (days !== null && (!Number.isFinite(days) || days <= 0 || days > 3650)) {
+        return error('תוקף לא תקין.');
+      }
+      const token = crypto.randomBytes(32).toString('base64url');
+      const link = {
+        id: crypto.randomUUID(),
+        label,
+        tokenHash: tokenHash(token),
+        createdAt: Date.now(),
+        expiresAt: days === null ? null : Date.now() + days * 24 * 60 * 60 * 1000,
+        revoked: false,
+      };
+      const links = await readLinks();
+      links.push(link);
+      await writeLinks(links);
+      return json({
+        ok: true,
+        id: link.id,
+        label: link.label,
+        expiresAt: link.expiresAt,
+        url: `${url.origin}/?k=${token}`,
+      });
+    }
+
+    const linkDeleteMatch = path.match(/^\/api\/links\/(.+)$/);
+    if (linkDeleteMatch && method === 'DELETE') {
+      const id = decodeURIComponent(linkDeleteMatch[1]);
+      const links = await readLinks();
+      const link = links.find((l) => l.id === id);
+      if (!link) return error('הקישור לא נמצא.', 404);
+      link.revoked = true;
+      await writeLinks(links);
+      return json({ ok: true });
     }
 
     if (path === '/api/logo' && method === 'POST') {
