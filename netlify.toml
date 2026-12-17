@@ -2,6 +2,16 @@
   publish = "."
   functions = "netlify/functions"
 
+# Game files are served only through the gated API, never as static files.
+[functions]
+  included_files = ["games/**"]
+
+[[redirects]]
+  from = "/games/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 [[headers]]
   for = "/*"
   [headers.values]
