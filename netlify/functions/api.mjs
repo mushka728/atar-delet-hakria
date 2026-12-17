@@ -1,0 +1,280 @@
+// דלת הקריאה — server API
+// Public:  GET /api/files, GET /api/file/:id, GET /api/logo, GET /api/session
+// Admin:   POST /api/login, POST /api/logout, POST /api/files,
+//          DELETE /api/files/:id, POST /api/logo
+// Storage: Netlify Blobs (metadata index + file blobs). No database needed.
+// Required env var: ADMIN_PASSWORD  (set in Netlify, never in code)
+
+import { getStore } from '@netlify/blobs';
+import crypto from 'node:crypto';
+
+const STORE_NAME = 'delet-hakria';
+const INDEX_KEY = 'index.json';
+const LOGO_KEY = 'logo.json';
+const MAX_UPLOAD_BYTES = 5.5 * 1024 * 1024;
+const SESSION_COOKIE = 'delet_admin_session';
+const SESSION_DAYS = 30;
+
+const ALLOWED_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+
+function store() {
+  return getStore(STORE_NAME);
+}
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders },
+  });
+}
+
+function error(message, status = 400) {
+  return json({ error: message }, status);
+}
+
+async function readIndex() {
+  const data = await store().get(INDEX_KEY, { type: 'json' });
+  if (!data || !Array.isArray(data.files)) {
+    return { files: [], deletedBuiltinIds: [] };
+  }
+  return { files: data.files, deletedBuiltinIds: data.deletedBuiltinIds || [] };
+}
+
+async function writeIndex(index) {
+  await store().setJSON(INDEX_KEY, index);
+}
+
+function publicRecord(record) {
+  const { fileKey, ...rest } = record;
+  return { ...rest, dataUrl: fileKey ? `/api/file/${encodeURIComponent(record.id)}` : '' };
+}
+
+// --- Admin session (signed cookie; password lives only in Netlify env) ---
+
+function sessionSecret() {
+  return process.env.SESSION_SECRET || process.env.ADMIN_PASSWORD || '';
+}
+
+function sign(value) {
+  return crypto.createHmac('sha256', sessionSecret()).update(value).digest('hex');
+}
+
+function makeSessionCookie() {
+  const expiry = String(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
+  const token = `${expiry}.${sign(expiry)}`;
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_DAYS * 24 * 60 * 60}`;
+}
+
+function isAdmin(req) {
+  if (!sessionSecret()) return false;
+  const cookie = req.headers.get('cookie') || '';
+  const match = cookie.match(new RegExp(`${SESSION_COOKIE}=([^;]+)`));
+  if (!match) return false;
+  const [expiry, signature] = match[1].split('.');
+  if (!expiry || !signature || Number(expiry) < Date.now()) return false;
+  const expected = sign(expiry);
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function passwordMatches(candidate) {
+  const expected = process.env.ADMIN_PASSWORD || '';
+  if (!expected || !candidate) return false;
+  const a = crypto.createHash('sha256').update(String(candidate)).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+function sanitizeId(id) {
+  if (typeof id !== 'string') return null;
+  // Built-in ids contain Hebrew letters (e.g. builtin_א_0).
+  return /^[\p{L}\p{N}_-]{1,80}$/u.test(id) ? id : null;
+}
+
+export default async (req) => {
+  const url = new URL(req.url);
+  const path = url.pathname.replace(/\/+$/, '') || '/';
+  const method = req.method;
+
+  try {
+    // ---------- Session ----------
+    if (path === '/api/session' && method === 'GET') {
+      return json({ admin: isAdmin(req) });
+    }
+
+    if (path === '/api/login' && method === 'POST') {
+      if (!process.env.ADMIN_PASSWORD) {
+        return error('האתר עדיין לא הוגדר: חסרה סיסמת מנהלת בשרת (ADMIN_PASSWORD).', 500);
+      }
+      const body = await req.json().catch(() => ({}));
+      if (!passwordMatches(body.password)) {
+        return error('הסיסמה שהוזנה שגויה, נסי שנית.', 401);
+      }
+      return json({ ok: true }, 200, { 'Set-Cookie': makeSessionCookie() });
+    }
+
+    if (path === '/api/logout' && method === 'POST') {
+      return json({ ok: true }, 200, {
+        'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+      });
+    }
+
+    // ---------- Public reads ----------
+    if (path === '/api/files' && method === 'GET') {
+      const index = await readIndex();
+      return json({
+        files: index.files.map(publicRecord),
+        deletedBuiltinIds: index.deletedBuiltinIds,
+      });
+    }
+
+    const fileMatch = path.match(/^\/api\/file\/(.+)$/);
+    if (fileMatch && method === 'GET') {
+      const id = sanitizeId(decodeURIComponent(fileMatch[1]));
+      if (!id) return error('קובץ לא נמצא.', 404);
+      const index = await readIndex();
+      const record = index.files.find((f) => f.id === id);
+      if (!record || !record.fileKey) return error('קובץ לא נמצא.', 404);
+      const blob = await store().get(record.fileKey, { type: 'arrayBuffer' });
+      if (!blob) return error('קובץ לא נמצא.', 404);
+      const fileName = encodeURIComponent(record.fileName || 'file');
+      return new Response(blob, {
+        status: 200,
+        headers: {
+          'Content-Type': record.fileType || 'application/octet-stream',
+          'Content-Disposition': `inline; filename*=UTF-8''${fileName}`,
+          'Cache-Control': 'public, max-age=3600',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': 'sandbox',
+        },
+      });
+    }
+
+    if (path === '/api/logo' && method === 'GET') {
+      const logo = await store().get(LOGO_KEY, { type: 'json' });
+      return json({ dataUrl: logo?.dataUrl || '' });
+    }
+
+    // ---------- Admin writes ----------
+    const isWrite =
+      (path === '/api/files' && method === 'POST') ||
+      (path === '/api/logo' && method === 'POST') ||
+      (/^\/api\/files\/.+$/.test(path) && method === 'DELETE');
+
+    if (isWrite && !isAdmin(req)) {
+      return error('נדרשת כניסת מנהלת.', 401);
+    }
+
+    if (path === '/api/logo' && method === 'POST') {
+      const body = await req.json().catch(() => ({}));
+      if (!body.dataUrl || !String(body.dataUrl).startsWith('data:image/')) {
+        return error('לוגו לא תקין.');
+      }
+      if (String(body.dataUrl).length > 2_000_000) return error('הלוגו גדול מדי.');
+      await store().setJSON(LOGO_KEY, { dataUrl: body.dataUrl, updatedAtMs: Date.now() });
+      return json({ ok: true });
+    }
+
+    if (path === '/api/files' && method === 'POST') {
+      const form = await req.formData();
+      let metadata;
+      try {
+        metadata = JSON.parse(form.get('metadata') || '{}');
+      } catch {
+        return error('נתוני קובץ לא תקינים.');
+      }
+      const title = String(metadata.title || '').trim();
+      if (!title) return error('חסר שם לקובץ.');
+
+      const index = await readIndex();
+      const id =
+        sanitizeId(metadata.id) ||
+        `ws_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+      const existing = index.files.find((f) => f.id === id);
+
+      const uploaded = form.get('file');
+      let fileKey = existing?.fileKey || '';
+      let fileName = existing?.fileName || metadata.fileName || '';
+      let fileType = existing?.fileType || metadata.fileType || '';
+
+      if (uploaded && typeof uploaded.arrayBuffer === 'function' && uploaded.size > 0) {
+        if (uploaded.size > MAX_UPLOAD_BYTES) {
+          return error('הקובץ גדול מדי (מקסימום כ־5.5MB).', 413);
+        }
+        const type = metadata.fileType || uploaded.type || 'application/octet-stream';
+        if (!ALLOWED_TYPES.has(type)) {
+          return error('סוג קובץ לא נתמך. אפשר להעלות תמונות, PDF או מסמכי Word.');
+        }
+        fileKey = `files/${id}`;
+        fileName = metadata.fileName || uploaded.name || fileName || 'קובץ';
+        fileType = type;
+        await store().set(fileKey, await uploaded.arrayBuffer(), {
+          metadata: { fileName, fileType },
+        });
+      }
+
+      const externalLink = String(metadata.externalLink || '').trim();
+      if (externalLink && !/^https?:\/\//i.test(externalLink)) {
+        return error('הקישור חייב להתחיל ב־https://');
+      }
+      if (!fileKey && !externalLink) {
+        return error('לא נבחר קובץ ולא הוזן קישור.');
+      }
+
+      const record = {
+        id,
+        title,
+        vowelId: String(metadata.vowelId || ''),
+        letterChar: String(metadata.letterChar || ''),
+        categoryId: String(metadata.categoryId || ''),
+        fileName: fileKey ? fileName : 'קישור חיצוני',
+        fileType: fileKey ? fileType : 'link',
+        externalLink,
+        fileKey,
+        createdAtMs: Number(metadata.createdAtMs) || existing?.createdAtMs || Date.now(),
+        updatedAtMs: Date.now(),
+      };
+
+      const pos = index.files.findIndex((f) => f.id === id);
+      if (pos >= 0) index.files[pos] = record;
+      else index.files.unshift(record);
+      index.deletedBuiltinIds = index.deletedBuiltinIds.filter((x) => x !== id);
+      await writeIndex(index);
+
+      return json({ ok: true, file: publicRecord(record) });
+    }
+
+    const deleteMatch = path.match(/^\/api\/files\/(.+)$/);
+    if (deleteMatch && method === 'DELETE') {
+      const id = sanitizeId(decodeURIComponent(deleteMatch[1]));
+      if (!id) return error('קובץ לא נמצא.', 404);
+      const index = await readIndex();
+      const existing = index.files.find((f) => f.id === id);
+      index.files = index.files.filter((f) => f.id !== id);
+      if (id.startsWith('builtin_') && !index.deletedBuiltinIds.includes(id)) {
+        index.deletedBuiltinIds.push(id);
+      }
+      await writeIndex(index);
+      if (existing?.fileKey) {
+        await store().delete(existing.fileKey).catch(() => {});
+      }
+      return json({ ok: true });
+    }
+
+    return error('לא נמצא.', 404);
+  } catch (e) {
+    console.error(e);
+    return error('שגיאת שרת. נסי שוב בעוד רגע.', 500);
+  }
+};
+
+export const config = { path: '/api/*' };
