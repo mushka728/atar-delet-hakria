@@ -103,6 +103,11 @@
         ::-webkit-scrollbar-track { background: #FFF3EB; }
         ::-webkit-scrollbar-thumb { background: #E69AA8; border-radius: 999px; }
         ::-webkit-scrollbar-thumb:hover { background: #D47A8E; }
+
+        /* Keep modal action buttons clear of the Netlify badge (bottom corner) */
+        [id$="-modal"] { padding-bottom: 7.5rem !important; }
+        [id$="-modal"] > div { max-height: calc(100dvh - 10rem); overflow-y: auto; }
+        main { padding-bottom: 9rem !important; }
     </style>
 </head>
 <body class="font-sans antialiased selection:bg-rose-200 selection:text-ink">
