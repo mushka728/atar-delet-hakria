@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>האתר שלי — תצוגה וניהול</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-soft: #f0f4f8;
+      --text: #18222f;
+      --muted: #5c6b7d;
+      --primary: #1f6feb;
+      --primary-hover: #1756be;
+      --border: #dce3ec;
+      --danger: #c62828;
+      --danger-bg: #fdecec;
+      --success: #1b6e3f;
+      --success-bg: #e7f6ed;
+      --radius: 14px;
+      --max-width: 980px;
+      --font-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Hebrew", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.65;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand img {
+      height: 40px;
+      width: auto;
+      max-width: 140px;
+      object-fit: contain;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .brand-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .nav-modes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 28px auto;
+      padding: 0 20px 64px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .hero-card h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+    }
+
+    .hero-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .page-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .page-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .page-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .page-view {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      min-height: 240px;
+    }
+
+    .page-view h2 {
+      margin-top: 0;
+      font-size: 1.4rem;
+    }
+
+    .page-content-body {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .extra-options-bar {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .option-chip {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .admin-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .admin-section h2,
+    .admin-section h3 {
+      margin-top: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="password"],
+    .field input[type="color"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .field textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #f3c2c2;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-banner.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #b6e3c8;
+    }
+
+    .status-banner.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #f3c2c2;
+    }
+
+    .page-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      flex-wrap: wrap;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    code.sql-box {
+      display: block;
+      background: #141b24;
+      color: #e6edf3;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre;
+      direction: ltr;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand" id="brandLink" onclick="switchView('public'); return false;">
+        <img id="brandLogoImg" alt="לוגו האתר" />
+        <span class="brand-emoji" id="brandEmoji">📄</span>
+        <span class="brand-title" id="brandTitle">האתר שלי</span>
+      </a>
+
+      <nav class="nav-modes" aria-label="מעבר בין תצוגות">
+        <button type="button" class="mode-btn active" id="navPublicBtn" onclick="switchView('public')">אתר לכולם</button>
+        <button type="button" class="mode-btn" id="navAdminBtn" onclick="switchView('admin')">עמוד מנהלת</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="globalStatus" class="status-banner" role="alert"></div>
+
+    <!-- תצוגת אתר לכולם (קריאה בלבד) -->
+    <section id="publicView">
+      <div class="hero-card">
+        <h1 id="publicSiteTitle">ברוכים הבאים</h1>
+        <p id="publicSiteSubtitle">תצוגת קריאה בלבד של דפי האתר.</p>
+      </div>
+
+      <div id="publicPageTabs" class="page-tabs" aria-label="דפי האתר"></div>
+
+      <article class="page-view">
+        <h2 id="publicActiveTitle">טוען דף...</h2>
+        <div id="publicActiveContent" class="page-content-body muted">ממתין לנתונים...</div>
+        <div id="publicExtraOptions" class="extra-options-bar hidden"></div>
+      </article>
+    </section>
+
+    <!-- תצוגת עמוד מנהלת -->
+    <section id="adminView" class="hidden">
+      <div id="adminLoginCard" class="admin-section">
+        <h2>כניסת מנהלת</h2>
+        <p class="muted">התחברי עם חשבון המנהלת שיצרת בסופאבייס כדי לנהל דפים, לוגו, מבנה ואופציות.</p>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="field">
+            <label for="loginEmail">כתובת אימייל</label>
+            <input id="loginEmail" type="email" value="mushka728@gmail.com" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">סיסמה</label>
+            <input id="loginPassword" type="password" placeholder="הקלידי סיסמה" required />
+          </div>
+          <button type="submit" class="btn btn-primary">התחברות</button>
+        </form>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="admin-section">
+          <div class="btn-row" style="justify-content: space-between;">
+            <div>
+              <h2 style="margin-bottom: 4px;">ניהול האתר</h2>
+              <div class="muted" id="adminUserLabel">מחוברת כמנהלת</div>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="handleLogout()">התנתקות</button>
+          </div>
+        </div>
+
+        <!-- העלאה ועריכת דפים -->
+        <div class="admin-section">
+          <h3 id="pageFormHeading">הוספת דף חדש</h3>
+          <form id="pageForm" onsubmit="handleSavePage(event)">
+            <input type="hidden" id="editingPageId" />
+            <div class="field">
+              <label for="pageTitleInput">כותרת הדף</label>
+              <input id="pageTitleInput" type="text" placeholder="למשל: דף פתיחה או פעילות" required />
+            </div>
+            <div class="field">
+              <label for="pageContentInput">תוכן הדף</label>
+              <textarea id="pageContentInput" placeholder="כתבי כאן את תוכן הדף..." required></textarea>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" id="savePageBtn">שמירת דף</button>
+              <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn" onclick="resetPageForm()">ביטול עריכה</button>
+            </div>
+          </form>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 22px 0;" />
+
+          <h3>דפים קיימים</h3>
+          <div id="adminPagesList" class="muted">טוען רשימת דפים...</div>
+        </div>
+
+        <!-- שינוי לוגו, מבנה ואופציות -->
+        <div class="admin-section">
+          <h3>לוגו, מבנה האתר ואופציות נוספות</h3>
+          <form id="settingsForm" onsubmit="handleSaveSettings(event)">
+            <div class="grid-2">
+              <div class="field">
+                <label for="siteNameInput">שם האתר</label>
+                <input id="siteNameInput" type="text" value="האתר שלי" required />
+              </div>
+              <div class="field">
+                <label for="siteSubtitleInput">משפט פתיחה קצר</label>
+                <input id="siteSubtitleInput" type="text" value="תצוגת קריאה בלבד של דפי האתר." />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="logoUrlInput">קישור לתמונת לוגו (אופציונלי)</label>
+                <input id="logoUrlInput" type="text" placeholder="https://..." />
+              </div>
+              <div class="field">
+                <label for="logoFileInput">או העלאת קובץ תמונת לוגו מהמחשב</label>
+                <input id="logoFileInput" type="file" accept="image/*" onchange="handleLogoFileSelect(event)" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="accentColorInput">צבע ראשי</label>
+                <input id="accentColorInput" type="color" value="#1f6feb" />
+              </div>
+              <div class="field">
+                <label for="layoutWidthSelect">רוחב מבנה התוכן</label>
+                <select id="layoutWidthSelect">
+                  <option value="980px">רגיל (980px)</option>
+                  <option value="780px">צר וממוקד לקריאה (780px)</option>
+                  <option value="1160px">רחב (1160px)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="fontScaleSelect">גודל גופן כללי</label>
+                <select id="fontScaleSelect">
+                  <option value="0.95">קצת קטן יותר</option>
+                  <option value="1" selected>רגיל</option>
+                  <option value="1.12">גדול ונוח לקריאה</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="extraOptionsInput">אופציות וקישורים נוספים (שורה לכל פריט: כותרת | קישור)</label>
+                <textarea id="extraOptionsInput" style="min-height: 90px;" placeholder="לדוגמה: דף עזר | https://example.com&#10;הערה כללית"></textarea>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary">שמירת עיצוב ומבנה</button>
+              <button type="button" class="btn btn-secondary" onclick="resetSettingsToDefault()">איפוס לברירת מחדל</button>
+            </div>
+          </form>
+
+          <details style="margin-top: 20px;">
+            <summary class="muted" style="cursor: pointer;">אופציונלי: סנכרון הגדרות האתר גם לטבלה ב-Supabase</summary>
+            <p class="muted">אם תרצי לשמור את הגדרות הלוגו והמבנה גם במסד הנתונים, ניתן להריץ ב-SQL Editor את הקוד הבא:</p>
+            <code class="sql-box">create table if not exists site_settings (
+  id text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamp with time zone default now()
+);
+alter table site_settings enable row level security;
+create policy "Anyone can read settings" on site_settings for select using (true);
+create policy "Admin can manage settings" on site_settings for all using (auth.role() = 'authenticated');</code>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://bvaalyposkgzkfdlsaui.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_pDGDa5Z3ocm8gMEHrJgavQ_WIvY1bLq";
+    const SETTINGS_STORAGE_KEY = "site_custom_settings_v1";
+
+    const DEFAULT_SETTINGS = {
+      siteName: "האתר שלי",
+      siteSubtitle: "תצוגת קריאה בלבד של דפי האתר.",
+      logoUrl: "",
+      accentColor: "#1f6feb",
+      layoutWidth: "980px",
+      fontScale: "1",
+      extraOptionsText: ""
+    };
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let pagesCache = [];
+    let activePublicPageId = null;
+    let currentSettings = loadLocalSettings();
+
+    function showStatus(message, type = "success") {
+      const el = document.getElementById("globalStatus");
+      el.textContent = message;
+      el.className = `status-banner show ${type}`;
+      clearTimeout(window.__statusTimer);
+      window.__statusTimer = setTimeout(() => {
+        el.className = "status-banner";
+      }, 4500);
+    }
+
+    function loadLocalSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveLocalSettings(settings) {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    }
+
+    function applySettingsToDom(settings) {
+      document.documentElement.style.setProperty("--primary", settings.accentColor || "#1f6feb");
+      document.documentElement.style.setProperty("--max-width", settings.layoutWidth || "980px");
+      document.documentElement.style.setProperty("--font-scale", settings.fontScale || "1");
+
+      const titleText = settings.siteName || "האתר שלי";
+      document.title = titleText;
+      document.getElementById("brandTitle").textContent = titleText;
+      document.getElementById("publicSiteTitle").textContent = titleText;
+      document.getElementById("publicSiteSubtitle").textContent = settings.siteSubtitle || "";
+
+      const logoImg = document.getElementById("brandLogoImg");
+      const logoEmoji = document.getElementById("brandEmoji");
+      if (settings.logoUrl && settings.logoUrl.trim()) {
+        logoImg.src = settings.logoUrl.trim();
+        logoImg.style.display = "block";
+        logoEmoji.style.display = "none";
+      } else {
+        logoImg.removeAttribute("src");
+        logoImg.style.display = "none";
+        logoEmoji.style.display = "flex";
+      }
+
+      const optionsContainer = document.getElementById("publicExtraOptions");
+      const lines = (settings.extraOptionsText || "")
+        .split("
+")
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        optionsContainer.classList.add("hidden");
+        optionsContainer.innerHTML = "";
+      } else {
+        optionsContainer.classList.remove("hidden");
+        optionsContainer.innerHTML = "";
+        lines.forEach((line) => {
+          const parts = line.split("|").map((p) => p.trim());
+          const label = parts[0] || line;
+          const url = parts[1] || "";
+          if (url && (url.startsWith("https://") || url.startsWith("http://"))) {
+            const a = document.createElement("a");
+            a.className = "option-chip";
+            a.href = url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = label;
+            optionsContainer.appendChild(a);
+          } else {
+            const span = document.createElement("span");
+            span.className = "option-chip";
+            span.textContent = label;
+            optionsContainer.appendChild(span);
+          }
+        });
+      }
+    }
+
+    function populateSettingsForm(settings) {
+      document.getElementById("siteNameInput").value = settings.siteName || "";
+      document.getElementById("siteSubtitleInput").value = settings.siteSubtitle || "";
+      document.getElementById("logoUrlInput").value = settings.logoUrl || "";
+      document.getElementById("accentColorInput").value = settings.accentColor || "#1f6feb";
+      document.getElementById("layoutWidthSelect").value = settings.layoutWidth || "980px";
+      document.getElementById("fontScaleSelect").value = settings.fontScale || "1";
+      document.getElementById("extraOptionsInput").value = settings.extraOptionsText || "";
+    }
+
+    function handleLogoFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("logoUrlInput").value = reader.result;
+        showStatus("הלוגו נטען מהקובץ. לחצי על 'שמירת עיצוב ומבנה' להחלה.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function handleSaveSettings(event) {
+      event.preventDefault();
+      const updated = {
+        siteName: document.getElementById("siteNameInput").value.trim() || "האתר שלי",
+        siteSubtitle: document.getElementById("siteSubtitleInput").value.trim(),
+        logoUrl: document.getElementById("logoUrlInput").value.trim(),
+        accentColor: document.getElementById("accentColorInput").value,
+        layoutWidth: document.getElementById("layoutWidthSelect").value,
+        fontScale: document.getElementById("fontScaleSelect").value,
+        extraOptionsText: document.getElementById("extraOptionsInput").value
+      };
+      currentSettings = updated;
+      saveLocalSettings(updated);
+      applySettingsToDom(updated);
+
+      // ניסיון אופציונלי לשמור גם ב-site_settings אם הטבלה קיימת בסופאבייס
+      try {
+        await supabaseClient
+          .from("site_settings")
+          .upsert({ id: "main", data: updated, updated_at: new Date().toISOString() });
+      } catch {
+        // התעלמות שקטה אם הטבלה טרם נוצרה
+      }
+
+      showStatus("הגדרות הלוגו, המבנה והאופציות נשמרו.");
+    }
+
+    function resetSettingsToDefault() {
+      currentSettings = { ...DEFAULT_SETTINGS };
+      saveLocalSettings(currentSettings);
+      populateSettingsForm(currentSettings);
+      applySettingsToDom(currentSettings);
+      showStatus("ההגדרות אופסו לברירת המחדל.");
+    }
+
+    async function loadRemoteSettingsIfExists() {
+      try {
+        const { data, error } = await supabaseClient
+          .from("site_settings")
+          .select("data")
+          .eq("id", "main")
+          .maybeSingle();
+        if (!error && data && data.data) {
+          currentSettings = { ...DEFAULT_SETTINGS, ...data.data };
+          saveLocalSettings(currentSettings);
+          applySettingsToDom(currentSettings);
+          populateSettingsForm(currentSettings);
+        }
+      } catch {
+        // שימוש בהגדרות המקומיות אם אין טבלת site_settings
+      }
+    }
+
+    async function fetchPages() {
+      const { data, error } = await supabaseClient
+        .from("pages")
+        .select("id, title, content, created_at")
+        .order("created_at", { ascending: true });
+
+      if (error) {
+        showStatus("שגיאה בטעינת הדפים: " + error.message, "error");
+        return;
+      }
+
+      pagesCache = data || [];
+      if (!activePublicPageId && pagesCache.length > 0) {
+        activePublicPageId = pagesCache[0].id;
+      } else if (activePublicPageId && !pagesCache.some((p) => p.id === activePublicPageId)) {
+        activePublicPageId = pagesCache.length > 0 ? pagesCache[0].id : null;
+      }
+
+      renderPublicPages();
+      renderAdminPagesList();
+    }
+
+    function renderPublicPages() {
+      const tabsEl = document.getElementById("publicPageTabs");
+      const titleEl = document.getElementById("publicActiveTitle");
+      const contentEl = document.getElementById("publicActiveContent");
+
+      tabsEl.innerHTML = "";
+
+      if (pagesCache.length === 0) {
+        titleEl.textContent = "אין עדיין דפים להצגה";
+        contentEl.textContent = "המנהלת יכולה להעלות דפים חדשים דרך עמוד המנהלת.";
+        return;
+      }
+
+      pagesCache.forEach((page) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `page-tab ${page.id === activePublicPageId ? "active" : ""}`;
+        btn.textContent = page.title;
+        btn.onclick = () => {
+          activePublicPageId = page.id;
+          renderPublicPages();
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      const currentPage = pagesCache.find((p) => p.id === activePublicPageId) || pagesCache[0];
+      titleEl.textContent = currentPage.title;
+      contentEl.textContent = currentPage.content;
+    }
+
+    function renderAdminPagesList() {
+      const listEl = document.getElementById("adminPagesList");
+      if (!listEl) return;
+
+      if (pagesCache.length === 0) {
+        listEl.textContent = "אין דפים במערכת כרגע.";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      pagesCache.forEach((page) => {
+        const row = document.createElement("div");
+        row.className = "page-list-item";
+
+        const info = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = page.title;
+        info.appendChild(strong);
+
+        const actions = document.createElement("div");
+        actions.className = "btn-row";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-secondary";
+        editBtn.textContent = "עריכה";
+        editBtn.onclick = () => startEditPage(page);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-danger";
+        delBtn.textContent = "מחיקה";
+        delBtn.onclick = () => deletePage(page.id);
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        listEl.appendChild(row);
+      });
+    }
+
+    function startEditPage(page) {
+      document.getElementById("editingPageId").value = page.id;
+      document.getElementById("pageTitleInput").value = page.title;
+      document.getElementById("pageContentInput").value = page.content;
+      document.getElementById("pageFormHeading").textContent = "עריכת דף קיים";
+      document.getElementById("savePageBtn").textContent = "עדכון דף";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      document.getElementById("pageTitleInput").focus();
+    }
+
+    function resetPageForm() {
+      document.getElementById("editingPageId").value = "";
+      document.getElementById("pageTitleInput").value = "";
+      document.getElementById("pageContentInput").value = "";
+      document.getElementById("pageFormHeading").textContent = "הוספת דף חדש";
+      document.getElementById("savePageBtn").textContent = "שמירת דף";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    async function handleSavePage(event) {
+      event.preventDefault();
+      const id = document.getElementById("editingPageId").value.trim();
+      const title = document.getElementById("pageTitleInput").value.trim();
+      const content = document.getElementById("pageContentInput").value;
+
+      if (!title) return;
+
+      if (id) {
+        const { error } = await supabaseClient
+          .from("pages")
+          .update({ title, content })
+          .eq("id", id);
+        if (error) {
+          showStatus("שגיאה בעדכון הדף: " + error.message, "error");
+          return;
+        }
+        showStatus("הדף עודכן בהצלחה.");
+      } else {
+        const { error } = await supabaseClient
+          .from("pages")
+          .insert([{ title, content }]);
+        if (error) {
+          showStatus("שגיאה בהוספת הדף: " + error.message, "error");
+          return;
+        }
+        showStatus("הדף החדש נשמר בהצלחה.");
+      }
+
+      resetPageForm();
+      await fetchPages();
+    }
+
+    async function deletePage(id) {
+      const { error } = await supabaseClient
+        .from("pages")
+        .delete()
+        .eq("id", id);
+      if (error) {
+        showStatus("שגיאה במחיקת הדף: " + error.message, "error");
+        return;
+      }
+      showStatus("הדף נמחק.");
+      await fetchPages();
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showStatus("ההתחברות נכשלה: " + error.message, "error");
+        return;
+      }
+
+      document.getElementById("loginPassword").value = "";
+      showStatus("התחברת בהצלחה לעמוד המנהלת.");
+      await refreshAuthState();
+    }
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      showStatus("התנתקת מעמוד המנהלת.");
+      await refreshAuthState();
+    }
+
+    async function refreshAuthState() {
+      const { data } = await supabaseClient.auth.getSession();
+      const session = data && data.session;
+      const loginCard = document.getElementById("adminLoginCard");
+      const panel = document.getElementById("adminPanel");
+      const userLabel = document.getElementById("adminUserLabel");
+
+      if (session && session.user) {
+        loginCard.classList.add("hidden");
+        panel.classList.remove("hidden");
+        userLabel.textContent = `מחוברת כ: ${session.user.email}`;
+      } else {
+        loginCard.classList.remove("hidden");
+        panel.classList.add("hidden");
+        userLabel.textContent = "";
+      }
+    }
+
+    function switchView(viewName) {
+      const publicView = document.getElementById("publicView");
+      const adminView = document.getElementById("adminView");
+      const navPublicBtn = document.getElementById("navPublicBtn");
+      const navAdminBtn = document.getElementById("navAdminBtn");
+
+      if (viewName === "admin") {
+        publicView.classList.add("hidden");
+        adminView.classList.remove("hidden");
+        navPublicBtn.classList.remove("active");
+        navAdminBtn.classList.add("active");
+        refreshAuthState();
+      } else {
+        adminView.classList.add("hidden");
+        publicView.classList.remove("hidden");
+        navAdminBtn.classList.remove("active");
+        navPublicBtn.classList.add("active");
+      }
+    }
+
+    (async function init() {
+      applySettingsToDom(currentSettings);
+      populateSettingsForm(currentSettings);
+      await loadRemoteSettingsIfExists();
+      await fetchPages();
+      await refreshAuthState();
+    })();
+  </script>
+</body>
+</html>
