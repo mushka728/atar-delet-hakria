@@ -596,8 +596,7 @@ create policy "Admin can manage settings" on site_settings for all using (auth.r
 
       const optionsContainer = document.getElementById("publicExtraOptions");
       const lines = (settings.extraOptionsText || "")
-        .split("
-")
+        .split(/\r?\n/)
         .map((line) => line.trim())
         .filter(Boolean);
 
@@ -665,7 +664,6 @@ create policy "Admin can manage settings" on site_settings for all using (auth.r
       saveLocalSettings(updated);
       applySettingsToDom(updated);
 
-      // ניסיון אופציונלי לשמור גם ב-site_settings אם הטבלה קיימת בסופאבייס
       try {
         await supabaseClient
           .from("site_settings")
