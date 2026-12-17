@@ -10,6 +10,7 @@
 
 import { getStore } from '@netlify/blobs';
 import crypto from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 
 const STORE_NAME = 'delet-hakria';
 const INDEX_KEY = 'index.json';
@@ -183,6 +184,32 @@ export default async (req) => {
       return json({ ok: true }, 200, {
         'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
       });
+    }
+
+
+    // ---------- Protected interactive games ----------
+    if (path === '/api/game/alef' && method === 'GET') {
+      if (!(await hasAccess(req))) return locked();
+      const candidates = [
+        `${process.cwd()}/games/alef.html`,
+        '/var/task/games/alef.html',
+        new URL('../../games/alef.html', import.meta.url).pathname,
+      ];
+      for (const candidate of candidates) {
+        try {
+          const html = await readFile(candidate, 'utf8');
+          return new Response(html, {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/html; charset=utf-8',
+              'Cache-Control': 'private, max-age=3600',
+              'X-Content-Type-Options': 'nosniff',
+              'Content-Security-Policy': 'sandbox allow-scripts',
+            },
+          });
+        } catch { /* try next candidate */ }
+      }
+      return error('המשחק לא נמצא.', 404);
     }
 
     // ---------- Reads (valid access link or admin) ----------
