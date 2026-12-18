@@ -103,7 +103,7 @@ function passwordMatches(candidate) {
 function sanitizeId(id) {
   if (typeof id !== 'string') return null;
   // Built-in ids contain Hebrew letters (e.g. builtin_א_0).
-  return /^[\p{L}\p{N}_-]{1,80}$/u.test(id) ? id : null;
+  return /^[\p{L}\p{M}\p{N}_-]{1,80}$/u.test(id) ? id : null;
 }
 
 // --- Access links (time-limited entry links issued by the admin) ---
