@@ -16,6 +16,7 @@ const STORE_NAME = 'delet-hakria';
 const INDEX_KEY = 'index.json';
 const LOGO_KEY = 'logo.json';
 const LINKS_KEY = 'links.json';
+const STATS_PREFIX = 'stats-events/';
 const ACCESS_COOKIE = 'dh_access';
 const MAX_UPLOAD_BYTES = 5.5 * 1024 * 1024;
 const SESSION_COOKIE = 'delet_admin_session';
@@ -186,6 +187,48 @@ export default async (req) => {
       });
     }
 
+
+    // ---------- Anonymous counts (admin sees totals only) ----------
+    // Each event stores only its type, the page id/title and the time.
+    // No user details of any kind are recorded.
+    if (path === '/api/stats/event' && method === 'POST') {
+      if (!(await hasAccess(req))) return locked();
+      if (isAdmin(req)) return json({ ok: true, counted: false });
+      const body = await req.json().catch(() => ({}));
+      const type = String(body.type || '');
+      if (!['entry', 'print', 'download'].includes(type)) return error('סוג ספירה לא תקין.');
+      const fileId = type === 'entry' ? '' : (sanitizeId(String(body.fileId || '')) || '');
+      const title = type === 'entry' ? '' : String(body.title || '').trim().slice(0, 120);
+      const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
+      await store().setJSON(key, { type, fileId, title, at: Date.now() });
+      return json({ ok: true, counted: true });
+    }
+
+    if (path === '/api/stats' && method === 'GET') {
+      if (!isAdmin(req)) return error('נדרשת כניסת מנהלת.', 401);
+      const totals = { entry: 0, print: 0, download: 0 };
+      const pages = new Map();
+      let since = null;
+      const listing = await store().list({ prefix: STATS_PREFIX });
+      for (const blob of listing.blobs || []) {
+        const event = await store().get(blob.key, { type: 'json' }).catch(() => null);
+        if (!event || !(event.type in totals)) continue;
+        totals[event.type] += 1;
+        if (event.at && (!since || event.at < since)) since = event.at;
+        if (event.type !== 'entry') {
+          const key = event.fileId || event.title || 'unknown';
+          const page = pages.get(key) || { title: event.title || key, print: 0, download: 0 };
+          if (event.title) page.title = event.title;
+          page[event.type] += 1;
+          pages.set(key, page);
+        }
+      }
+      return json({
+        totals,
+        since,
+        pages: [...pages.values()].sort((a, b) => (b.print + b.download) - (a.print + a.download)),
+      });
+    }
 
     // ---------- Protected interactive games ----------
     if (path === '/api/game/alef' && method === 'GET') {
