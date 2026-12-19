@@ -142,6 +142,32 @@ function locked() {
   return json({ error: 'locked', locked: true }, 401);
 }
 
+
+const EVENT_LABELS = { entry: 'כניסה לאתר', print: 'הדפסה', download: 'הורדה', pdf: 'לחיצת PDF' };
+
+// Sends one notification email per counted event, when the admin configured
+// RESEND_API_KEY and NOTIFY_EMAIL in Netlify. No user details are included.
+async function notifyByEmail(event) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const to = process.env.NOTIFY_EMAIL;
+  if (!apiKey || !to) return;
+  const label = EVENT_LABELS[event.type] || event.type;
+  const when = new Date(event.at).toLocaleString('he-IL', { timeZone: 'Asia/Jerusalem' });
+  const subject = event.title ? `דלת הקריאה: ${label} — ${event.title}` : `דלת הקריאה: ${label}`;
+  const text = [`פעולה באתר דלת הקריאה: ${label}`,
+    event.title ? `דף: ${event.title}` : null,
+    `שעה: ${when}`,
+    '',
+    'התראה זו כוללת רק את סוג הפעולה, בלי שום פרטים על המשתמשת.'].filter(Boolean).join('\n');
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: 'דלת הקריאה <onboarding@resend.dev>', to: [to], subject, text }),
+    });
+  } catch { /* counting must never fail because email failed */ }
+}
+
 export default async (req) => {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
@@ -200,7 +226,9 @@ export default async (req) => {
       const fileId = type === 'entry' ? '' : (sanitizeId(String(body.fileId || '')) || '');
       const title = type === 'entry' ? '' : String(body.title || '').trim().slice(0, 120);
       const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
-      await store().setJSON(key, { type, fileId, title, at: Date.now() });
+      const event = { type, fileId, title, at: Date.now() };
+      await store().setJSON(key, event);
+      await notifyByEmail(event);
       return json({ ok: true, counted: true });
     }
 
