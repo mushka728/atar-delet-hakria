@@ -160,12 +160,13 @@ async function notifyByEmail(event) {
     '',
     'התראה זו כוללת רק את סוג הפעולה, בלי שום פרטים על המשתמשת.'].filter(Boolean).join('\n');
   try {
-    await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: 'דלת הקריאה <onboarding@resend.dev>', to: [to], subject, text }),
     });
-  } catch { /* counting must never fail because email failed */ }
+    if (!res.ok) console.error('Resend notification failed', res.status, await res.text().catch(() => ''));
+  } catch (err) { console.error('Resend notification error', err && err.message); }
 }
 
 export default async (req) => {
