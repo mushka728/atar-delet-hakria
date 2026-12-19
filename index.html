@@ -155,6 +155,10 @@
                     <span>🔗</span>
                     <span>קישורי כניסה</span>
                 </button>
+                <button onclick="openStatsModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-full bg-white hover:bg-sky-50 text-sky-800 border-2 border-sky-200 text-xs sm:text-sm font-black shadow-xs transition cursor-pointer" title="כמויות כניסות, הדפסות והורדות — למנהלת בלבד">
+                    <span>📊</span>
+                    <span>כמויות</span>
+                </button>
                 <button onclick="exportBackupJSON()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-full bg-white hover:bg-amber-50 text-amber-800 border-2 border-amber-200 text-xs sm:text-sm font-black shadow-xs transition cursor-pointer" title="הורדת קובץ גיבוי עם כל הקבצים והלוגו">
                     <span>💾</span>
                     <span>גיבוי קבצים</span>
@@ -539,7 +543,7 @@
                     <button id="viewer-print-btn" onclick="printCurrentLightboxItem()" class="hidden px-3 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border-2 border-sky-200 text-xs font-black transition cursor-pointer">
                         🖨️ הדפסה
                     </button>
-                    <a id="viewer-download-btn" href="#" download class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-black shadow-xs transition">
+                    <a id="viewer-download-btn" href="#" download onclick="countCurrentLightboxEvent('download')" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-black shadow-xs transition">
                         ⬇️ הורדה
                     </a>
                     <button onclick="closeModalById('viewer-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-rose-100 text-ink font-black flex items-center justify-center border border-rose-200 cursor-pointer" aria-label="סגירה">✕</button>
@@ -582,6 +586,18 @@
                     ביטול
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Stats Modal (Admin only: anonymous counts, no user details) -->
+    <div id="stats-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ink/60 backdrop-blur-xs" onclick="closeModalById('stats-modal', event)">
+        <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white rounded-[2rem] border-2 border-sky-200 shadow-2xl p-6 sm:p-8 space-y-5" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="font-display text-lg sm:text-xl font-black text-ink">📊 כמויות</h3>
+                <button onclick="closeModalById('stats-modal')" class="w-9 h-9 rounded-full bg-white hover:bg-rose-50 text-ink font-black flex items-center justify-center border border-rose-200 cursor-pointer" aria-label="סגירה">✕</button>
+            </div>
+            <p class="text-sm text-slate-600 font-bold leading-relaxed">רק כמויות, בלי שום פרטים על המשתמשות. הכניסות, ההדפסות וההורדות שלך כמנהלת לא נספרות.</p>
+            <div id="stats-body" class="space-y-4 text-sm font-bold text-slate-600">טוען…</div>
         </div>
     </div>
 
@@ -1625,9 +1641,52 @@
             if (btn) btn.textContent = window.lightboxZoomed ? '🔍 הקטנה' : '🔍 הגדלה / זום';
         }
 
+        window.countSiteEvent = function (type, file) {
+            try {
+                fetch('/api/stats/event', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    keepalive: true,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, fileId: file?.id || '', title: file?.title || '' })
+                }).catch(() => {});
+            } catch (e) { /* counting must never block the page */ }
+        }
+
+        function countCurrentLightboxEvent(type) {
+            const f = window.lightboxList[window.lightboxIndex];
+            if (f) countSiteEvent(type, f);
+        }
+
+        async function openStatsModal() {
+            if (!window.isAdminMode) return openAdminLoginModal(() => openStatsModal());
+            openModalById('stats-modal');
+            const body = document.getElementById('stats-body');
+            body.textContent = 'טוען…';
+            try {
+                const res = await fetch('/api/stats', { credentials: 'same-origin' });
+                if (!res.ok) throw new Error('stats');
+                const stats = await res.json();
+                const since = stats.since ? new Date(stats.since).toLocaleDateString('he-IL') : null;
+                const card = (label, value) => `<div class="bg-sky-50 border border-sky-200 rounded-3xl p-4 text-center"><div class="text-3xl font-black text-ink">${value}</div><div class="text-xs font-black text-sky-800 mt-1">${label}</div></div>`;
+                const rows = (stats.pages || []).map(p => `<div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3"><span class="font-black text-ink min-w-0 truncate">${escapeText(p.title)}</span><span class="shrink-0 text-xs font-black text-slate-600">🖨️ ${p.print} &nbsp; ⬇️ ${p.download}</span></div>`).join('');
+                body.innerHTML = `
+                    <div class="grid grid-cols-3 gap-3">
+                        ${card('כניסות לאתר', stats.totals.entry)}
+                        ${card('הדפסות', stats.totals.print)}
+                        ${card('הורדות', stats.totals.download)}
+                    </div>
+                    ${since ? `<p class="text-xs text-slate-500 font-bold">נספר מאז ${since}.</p>` : '<p class="text-xs text-slate-500 font-bold">עדיין לא נספר כלום. הספירה מתחילה מעכשיו.</p>'}
+                    ${rows ? `<div><h4 class="font-black text-ink mb-2">לפי דף</h4><div class="space-y-2">${rows}</div></div>` : ''}`;
+            } catch (e) {
+                body.textContent = 'לא הצלחתי לטעון את הכמויות. נסי שוב בעוד רגע.';
+            }
+        }
+
         function printCurrentLightboxItem() {
             const f = window.lightboxList[window.lightboxIndex];
             if (!f || !f.dataUrl) return;
+            countSiteEvent('print', f);
             const win = window.open('', '_blank');
             if (!win) return;
             if (f.fileType && f.fileType.startsWith('image/')) {
@@ -2071,6 +2130,10 @@
                 updateAdminUI();
                 if (session && session.access) {
                     hideLockScreen();
+                    if (!session.admin && !sessionStorage.getItem('dh_entry_counted')) {
+                        sessionStorage.setItem('dh_entry_counted', '1');
+                        window.countSiteEvent('entry');
+                    }
                     await window.__loadSiteData();
                 } else {
                     showLockScreen(accessToken
