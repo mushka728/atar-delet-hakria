@@ -196,7 +196,7 @@ export default async (req) => {
       if (isAdmin(req)) return json({ ok: true, counted: false });
       const body = await req.json().catch(() => ({}));
       const type = String(body.type || '');
-      if (!['entry', 'print', 'download'].includes(type)) return error('סוג ספירה לא תקין.');
+      if (!['entry', 'print', 'download', 'pdf'].includes(type)) return error('סוג ספירה לא תקין.');
       const fileId = type === 'entry' ? '' : (sanitizeId(String(body.fileId || '')) || '');
       const title = type === 'entry' ? '' : String(body.title || '').trim().slice(0, 120);
       const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
@@ -206,7 +206,7 @@ export default async (req) => {
 
     if (path === '/api/stats' && method === 'GET') {
       if (!isAdmin(req)) return error('נדרשת כניסת מנהלת.', 401);
-      const totals = { entry: 0, print: 0, download: 0 };
+      const totals = { entry: 0, print: 0, download: 0, pdf: 0 };
       const pages = new Map();
       let since = null;
       const listing = await store().list({ prefix: STATS_PREFIX });
@@ -217,7 +217,7 @@ export default async (req) => {
         if (event.at && (!since || event.at < since)) since = event.at;
         if (event.type !== 'entry') {
           const key = event.fileId || event.title || 'unknown';
-          const page = pages.get(key) || { title: event.title || key, print: 0, download: 0 };
+          const page = pages.get(key) || { title: event.title || key, print: 0, download: 0, pdf: 0 };
           if (event.title) page.title = event.title;
           page[event.type] += 1;
           pages.set(key, page);
@@ -226,7 +226,7 @@ export default async (req) => {
       return json({
         totals,
         since,
-        pages: [...pages.values()].sort((a, b) => (b.print + b.download) - (a.print + a.download)),
+        pages: [...pages.values()].sort((a, b) => (b.print + b.download + b.pdf) - (a.print + a.download + a.pdf)),
       });
     }
 
