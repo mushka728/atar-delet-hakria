@@ -1359,6 +1359,7 @@
                     ? (VOWELS_MAP[ctx.id]?.title || ctx.id)
                     : (ctx.type === 'interactive' ? 'פעילויות_אינטראקטיביות' : `האות_${ctx.id}`);
                 pdf.save(`דלת_הקריאה_${categoryName}.pdf`);
+                if (window.countSiteEvent) window.countSiteEvent('pdf', { id: 'pdf_' + ctx.type + '_' + ctx.id, title: 'ייצוא PDF — ' + categoryName.replace(/_/g, ' ') });
             } catch (err) {
                 alert('אירעה שגיאה ביצירת קובץ ה-PDF. נסי שנית.');
             } finally {
@@ -1669,12 +1670,13 @@
                 const stats = await res.json();
                 const since = stats.since ? new Date(stats.since).toLocaleDateString('he-IL') : null;
                 const card = (label, value) => `<div class="bg-sky-50 border border-sky-200 rounded-3xl p-4 text-center"><div class="text-3xl font-black text-ink">${value}</div><div class="text-xs font-black text-sky-800 mt-1">${label}</div></div>`;
-                const rows = (stats.pages || []).map(p => `<div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3"><span class="font-black text-ink min-w-0 truncate">${escapeText(p.title)}</span><span class="shrink-0 text-xs font-black text-slate-600">🖨️ ${p.print} &nbsp; ⬇️ ${p.download}</span></div>`).join('');
+                const rows = (stats.pages || []).map(p => `<div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3"><span class="font-black text-ink min-w-0 truncate">${escapeText(p.title)}</span><span class="shrink-0 text-xs font-black text-slate-600">🖨️ ${p.print} &nbsp; ⬇️ ${p.download}${p.pdf ? ` &nbsp; 📄 ${p.pdf}` : ''}</span></div>`).join('');
                 body.innerHTML = `
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         ${card('כניסות לאתר', stats.totals.entry)}
                         ${card('הדפסות', stats.totals.print)}
                         ${card('הורדות', stats.totals.download)}
+                        ${card('לחיצות PDF', stats.totals.pdf || 0)}
                     </div>
                     ${since ? `<p class="text-xs text-slate-500 font-bold">נספר מאז ${since}.</p>` : '<p class="text-xs text-slate-500 font-bold">עדיין לא נספר כלום. הספירה מתחילה מעכשיו.</p>'}
                     ${rows ? `<div><h4 class="font-black text-ink mb-2">לפי דף</h4><div class="space-y-2">${rows}</div></div>` : ''}`;
