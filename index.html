@@ -1670,13 +1670,14 @@
                 const stats = await res.json();
                 const since = stats.since ? new Date(stats.since).toLocaleDateString('he-IL') : null;
                 const card = (label, value) => `<div class="bg-sky-50 border border-sky-200 rounded-3xl p-4 text-center"><div class="text-3xl font-black text-ink">${value}</div><div class="text-xs font-black text-sky-800 mt-1">${label}</div></div>`;
-                const rows = (stats.pages || []).map(p => `<div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3"><span class="font-black text-ink min-w-0 truncate">${escapeText(p.title)}</span><span class="shrink-0 text-xs font-black text-slate-600">🖨️ ${p.print} &nbsp; ⬇️ ${p.download}${p.pdf ? ` &nbsp; 📄 ${p.pdf}` : ''}</span></div>`).join('');
+                const linkPages = (window.allSharedFiles || []).filter(f => f.externalLink).map(f => { const found = (stats.pages || []).find(p => p.fileId === f.id || p.title === f.title); return { ...(found || { fileId: f.id, title: f.title, print: 0, download: 0, pdf: 0, link: 0 }), isLink: true }; }); const rows = [...linkPages, ...(stats.pages || []).filter(p => !linkPages.some(lp => lp.fileId === p.fileId || lp.title === p.title))].map(p => `<div class="flex items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3"><span class="font-black text-ink min-w-0 truncate">${escapeText(p.title)}</span><span class="shrink-0 text-xs font-black text-slate-600">🖨️ ${p.print} &nbsp; ⬇️ ${p.download}${p.pdf ? ` &nbsp; 📄 ${p.pdf}` : ''}</span></div>`).join('');
                 body.innerHTML = `
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                         ${card('כניסות לאתר', stats.totals.entry)}
                         ${card('הדפסות', stats.totals.print)}
                         ${card('הורדות', stats.totals.download)}
                         ${card('לחיצות PDF', stats.totals.pdf || 0)}
+                ${card('כניסות לקישורים', stats.totals.link || 0)}
                     </div>
                     ${since ? `<p class="text-xs text-slate-500 font-bold">נספר מאז ${since}.</p>` : '<p class="text-xs text-slate-500 font-bold">עדיין לא נספר כלום. הספירה מתחילה מעכשיו.</p>'}
                     ${rows ? `<div><h4 class="font-black text-ink mb-2">לפי דף</h4><div class="space-y-2">${rows}</div></div>` : ''}`;
@@ -1743,7 +1744,7 @@
                 dlBtn.classList.add('hidden');
                 zoomBtn.classList.add('hidden');
                 printBtn.classList.add('hidden');
-                body.innerHTML = `<div class="text-center p-8 space-y-4 bg-white rounded-3xl shadow-sm border border-rose-100"><div class="text-5xl">🔗</div><p class="font-black text-ink text-lg">${escapeText(f.title)}</p><a href="${escapeText(f.externalLink)}" target="_blank" rel="noopener noreferrer" class="inline-block px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow">פתיחת הקישור בחלון חדש ↗</a></div>`;
+                body.innerHTML = `<div class="text-center p-8 space-y-4 bg-white rounded-3xl shadow-sm border border-rose-100"><div class="text-5xl">🔗</div><p class="font-black text-ink text-lg">${escapeText(f.title)}</p><a href="${escapeText(f.externalLink)}" target="_blank" rel="noopener noreferrer" onclick="countCurrentLightboxEvent('link')" onauxclick="if (event.button === 1) countCurrentLightboxEvent('link')" class="inline-block px-6 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-sm shadow">פתיחת הקישור בחלון חדש ↗</a></div>`;
             }
         }
 
