@@ -16,7 +16,7 @@ const STORE_NAME = 'delet-hakria';
 const INDEX_KEY = 'index.json';
 const LOGO_KEY = 'logo.json';
 const LINKS_KEY = 'links.json';
-const STATS_PREFIX = 'stats-events/';
+const STATS_PREFIX = 'stats-events/';const LINK_CLICKS_PREFIX = 'stats-link-clicks/';
 const ACCESS_COOKIE = 'dh_access';
 const MAX_UPLOAD_BYTES = 5.5 * 1024 * 1024;
 const SESSION_COOKIE = 'delet_admin_session';
@@ -216,17 +216,17 @@ export default async (req) => {
 
 
     // ---------- Anonymous counts (admin sees totals only) ----------
-    // Each event stores only its type, the page id/title and the time.
+    // Link clicks store only the link id/title (quantity only, no time or visitor details).
     // No user details of any kind are recorded.
     if (path === '/api/stats/event' && method === 'POST') {
       if (!(await hasAccess(req))) return locked();
       if (isAdmin(req)) return json({ ok: true, counted: false });
       const body = await req.json().catch(() => ({}));
       const type = String(body.type || '');
-      if (!['entry', 'print', 'download', 'pdf'].includes(type)) return error('סוג ספירה לא תקין.');
+      if (!['entry', 'print', 'download', 'pdf', 'link'].includes(type)) return error('סוג ספירה לא תקין.');
       const fileId = type === 'entry' ? '' : (sanitizeId(String(body.fileId || '')) || '');
       const title = type === 'entry' ? '' : String(body.title || '').trim().slice(0, 120);
-      const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
+      if (type === 'link') { await store().setJSON(`${LINK_CLICKS_PREFIX}${crypto.randomBytes(9).toString('hex')}.json`, { type, fileId, title }); return json({ ok: true, counted: true }); } const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
       const event = { type, fileId, title, at: Date.now() };
       await store().setJSON(key, event);
       await notifyByEmail(event);
@@ -235,10 +235,10 @@ export default async (req) => {
 
     if (path === '/api/stats' && method === 'GET') {
       if (!isAdmin(req)) return error('נדרשת כניסת מנהלת.', 401);
-      const totals = { entry: 0, print: 0, download: 0, pdf: 0 };
+      const totals = { entry: 0, print: 0, download: 0, pdf: 0, link: 0 };
       const pages = new Map();
       let since = null;
-      const listing = await store().list({ prefix: STATS_PREFIX });
+      const listing = { blobs: [...((await store().list({ prefix: STATS_PREFIX })).blobs || []), ...((await store().list({ prefix: LINK_CLICKS_PREFIX })).blobs || [])] };
       for (const blob of listing.blobs || []) {
         const event = await store().get(blob.key, { type: 'json' }).catch(() => null);
         if (!event || !(event.type in totals)) continue;
@@ -246,7 +246,7 @@ export default async (req) => {
         if (event.at && (!since || event.at < since)) since = event.at;
         if (event.type !== 'entry') {
           const key = event.fileId || event.title || 'unknown';
-          const page = pages.get(key) || { title: event.title || key, print: 0, download: 0, pdf: 0 };
+          const page = pages.get(key) || { fileId: key, title: event.title || key, print: 0, download: 0, pdf: 0, link: 0 };
           if (event.title) page.title = event.title;
           page[event.type] += 1;
           pages.set(key, page);
@@ -255,7 +255,7 @@ export default async (req) => {
       return json({
         totals,
         since,
-        pages: [...pages.values()].sort((a, b) => (b.print + b.download + b.pdf) - (a.print + a.download + a.pdf)),
+        pages: [...pages.values()].sort((a, b) => (b.print + b.download + b.pdf + b.link) - (a.print + a.download + a.pdf + a.link)),
       });
     }
 
