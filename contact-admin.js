@@ -16,11 +16,11 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .ca-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;direction:rtl;background:linear-gradient(90deg,#7b2d8b,#c2187a);color:#fff;padding:9px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+    .ca-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;direction:rtl;background:#fbf7fb;color:#7a6474;padding:5px 12px;border-bottom:1px solid #f0e4ee}
     .ca-bar-text{font-size:16px;font-weight:600}
-    .ca-main-btn{background:#fff;color:#7b1e63;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-    .ca-main-btn:hover{background:#fff0f7}
-    .ca-inbox-btn{background:#fff3cd;color:#664d03;border:0;border-radius:999px;padding:9px 18px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+    .ca-main-btn{background:transparent;color:#8a6d85;border:1px solid #e3d3e0;border-radius:999px;padding:4px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+    .ca-main-btn:hover{background:#f5edf4}
+    .ca-inbox-btn{background:transparent;color:#8a6d85;border:1px solid #e3d3e0;border-radius:999px;padding:4px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
     .ca-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(40,10,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
     .ca-overlay[hidden]{display:none!important}
     .ca-card{background:#fff;color:#222;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:20px;direction:rtl;text-align:right;box-shadow:0 12px 40px rgba(0,0,0,.35);box-sizing:border-box}
@@ -44,7 +44,7 @@
     .ca-msg-text{white-space:pre-wrap;word-break:break-word;margin:10px 0;font-size:16px;line-height:1.6}
     .ca-delete{background:#fff;border:1px solid #d33;color:#b00020;border-radius:8px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
     .ca-delete:disabled{opacity:.6;cursor:wait}
-    @media (max-width:560px){.ca-bar{flex-wrap:nowrap;gap:6px;padding:8px 6px}.ca-bar-text{display:none}.ca-main-btn{font-size:15px;padding:8px 12px;white-space:nowrap}.ca-inbox-btn{font-size:14px;padding:8px 10px;white-space:nowrap}.ca-card{padding:16px}}
+    @media (max-width:560px){.ca-bar{flex-wrap:nowrap;gap:6px;padding:5px 8px}.ca-bar-text{display:none}.ca-main-btn{font-size:13px;padding:4px 10px;white-space:nowrap}.ca-inbox-btn{font-size:13px;padding:4px 10px;white-space:nowrap}.ca-card{padding:16px}}
   `;
   document.head.appendChild(style);
 
@@ -93,8 +93,8 @@
     // ----- סרגל עליון עם הכפתור -----
     const bar = make('div', 'ca-bar');
     bar.setAttribute('dir', 'rtl');
-    bar.appendChild(make('span', 'ca-bar-text', 'יש לכן הערה, הארה או מחמאה?'));
-    const mainBtn = make('button', 'ca-main-btn', '✉️ כתבו למנהלת האתר');
+    /* כפתור יצירת קשר קטן ושקט בראש האתר */
+    const mainBtn = make('button', 'ca-main-btn', '✉️ כאן אפשר ליצור קשר עם מנהלת האתר');
     mainBtn.type = 'button';
     bar.appendChild(mainBtn);
     const inboxBtn = make('button', 'ca-inbox-btn', '📥 הודעות שהתקבלו');
@@ -104,11 +104,11 @@
     document.body.insertBefore(bar, document.body.firstChild);
 
     // ----- טופס הודעה -----
-    const contactModal = createModal('✉️ כתבו למנהלת האתר');
+    const contactModal = createModal('✉️ כאן אפשר ליצור קשר עם מנהלת האתר');
     const form = make('form');
     form.noValidate = true;
 
-    form.appendChild(make('p', 'ca-hint', 'אפשר לכתוב הערה, הארה או מחמאה. אין חובה להשאיר שם או פרטי חזרה — רק אם תרצו שהמנהלת תחזור אליכן.'));
+    form.appendChild(make('p', 'ca-hint', 'כאן אפשר ליצור קשר עם מנהלת האתר. אין חובה להשאיר שם או פרטי חזרה — רק אם תרצו שהמנהלת תחזור אליכן.'));
 
     const nameLabel = make('label', '', 'שם (לא חובה)');
     nameLabel.htmlFor = 'ca-name';
@@ -137,7 +137,7 @@
     msgInput.id = 'ca-message';
     msgInput.rows = 5;
     msgInput.maxLength = MAX_MESSAGE;
-    msgInput.placeholder = 'כתבו כאן את ההערה / ההארה / המחמאה…';
+    msgInput.placeholder = 'כתבו כאן את ההודעה…';
     form.appendChild(msgInput);
     const counter = make('div', 'ca-counter', '0 / ' + MAX_MESSAGE);
     form.appendChild(counter);
