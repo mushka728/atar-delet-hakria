@@ -197,7 +197,7 @@
           btn.textContent = label;
         });
       });
-      a.parentNode.insertBefore(btn, a.nextSibling);
+      if (a.parentNode && a.parentNode.style) { a.parentNode.style.flexWrap = 'wrap'; a.parentNode.style.rowGap = '8px'; } a.parentNode.insertBefore(btn, a.nextSibling);
     });
   }
 
