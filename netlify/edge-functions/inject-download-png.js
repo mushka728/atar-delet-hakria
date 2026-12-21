@@ -12,7 +12,7 @@ export default async (request, context) => {
   if (html.includes('/download-png.js')) {
     return new Response(html, { status: response.status, headers: response.headers });
   }
-  const tag = '<script src="/download-png.js?v=3" defer></script>';
+  const tag = '<script src="/download-png.js?v=4" defer></script>';
   const at = html.lastIndexOf('</body>');
   html = at === -1 ? html + tag : html.slice(0, at) + tag + html.slice(at);
   const headers = new Headers(response.headers);
