@@ -22,25 +22,24 @@
 
   function targetInfo(t) {
     var href = t.anchor.href || '';
+    var fileName = t.isFile
+      ? (t.anchor.getAttribute('download') || '').replace(/\.[a-z0-9]{2,5}$/i, '').trim()
+      : '';
     var title = '';
-    if (t.isFile) {
-      title = (t.anchor.getAttribute('download') || '').replace(/\.[a-z0-9]{2,5}$/i, '').trim();
-    }
-    if (!title) {
-      var node = t.anchor;
-      for (var i = 0; i < 6 && node; i++) {
-        node = node.parentElement;
-        if (!node) break;
-        var head = node.querySelector('h3');
-        if (head && (head.textContent || '').trim()) {
-          title = head.textContent.trim();
-          break;
-        }
+    var node = t.anchor;
+    for (var i = 0; i < 6 && node; i++) {
+      node = node.parentElement;
+      if (!node) break;
+      var head = node.querySelector('h3');
+      if (head && (head.textContent || '').trim()) {
+        title = head.textContent.trim();
+        break;
       }
     }
+    if (!title) title = fileName;
     if (!title) title = 'דלת הקריאה';
     var url = /^https?:\/\//.test(href) ? href : location.origin + '/';
-    return { anchor: t.anchor, isFile: t.isFile, href: href, url: url, title: title };
+    return { anchor: t.anchor, isFile: t.isFile, href: href, url: url, title: title, fileName: fileName };
   }
 
   function baseName(title) {
@@ -76,7 +75,7 @@
       return res.blob();
     }).then(function (blob) {
       var type = blob.type || '';
-      var name = baseName(info.title);
+      var name = baseName(info.fileName || info.title);
       if (type === 'application/pdf') return new File([blob], name + '.pdf', { type: type });
       if (type === 'image/png') return new File([blob], name + '.png', { type: type });
       if (type === 'image/jpeg') return new File([blob], name + '.jpg', { type: type });
