@@ -1878,7 +1878,7 @@
          ========================================================= -->
     <script>
         (function () {
-            const MAX_UPLOAD_BYTES = 5.5 * 1024 * 1024;
+            const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
             let deletedBuiltinIds = new Set();
 
             async function api(path, options = {}) {
@@ -1947,7 +1947,7 @@
                     }
                     if (!(file.type && file.type.startsWith('image/'))) {
                         if (file.size > MAX_UPLOAD_BYTES) {
-                            return reject(new Error(`הקובץ "${file.name}" גדול מדי (מקסימום כ־5.5MB).`));
+                            return reject(new Error(`הקובץ "${file.name}" גדול מדי (מקסימום כ־15MB).`));
                         }
                         return resolve({ blob: file, fileName: file.name, fileType: file.type || 'application/octet-stream' });
                     }
