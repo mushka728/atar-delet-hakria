@@ -216,7 +216,9 @@
       btn.style.cssText = 'padding:8px 14px;border-radius:999px;border:1px solid #c9a86a;background:#fff;color:#5b4326;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit;white-space:nowrap;margin-inline-start:6px;';
       btn.addEventListener('click', function () { onShareClick(btn); });
     }
-    var pdfBtn = document.getElementById('save-pdf-btn');
+    // כפתור ה-PDF של download-png.js מסומן ב-data-pdf-button (אין לו id),
+    // וחייב להישאר צמוד לקישור ההורדה, לכן השיתוף נכנס אחריו.
+    var pdfBtn = document.querySelector('[data-pdf-button]');
     if (pdfBtn && pdfBtn.parentNode) {
       if (btn.previousSibling !== pdfBtn) pdfBtn.parentNode.insertBefore(btn, pdfBtn.nextSibling);
     } else if (info.anchor.parentNode) {
