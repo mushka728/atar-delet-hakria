@@ -252,7 +252,7 @@
         const delBtn = make('button', 'ca-delete', '🗑️ מחיקה (טופל)');
         delBtn.type = 'button';
         delBtn.addEventListener('click', async () => {
-          if (!window.confirm('למחוק את ההודעה הזו?')) return;
+          if (!delBtn.dataset.confirm) { delBtn.dataset.confirm = '1'; delBtn.textContent = 'בטוחה? לחצי שוב למחיקה'; setTimeout(() => { delete delBtn.dataset.confirm; delBtn.textContent = '🗑️ מחיקה (טופל)'; }, 4000); return; }
           delBtn.disabled = true;
           try {
             const res = await fetch('/api/messages/delete', {
