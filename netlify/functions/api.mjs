@@ -18,7 +18,7 @@ const LOGO_KEY = 'logo.json';
 const LINKS_KEY = 'links.json';
 const STATS_PREFIX = 'stats-events/';const LINK_CLICKS_PREFIX = 'stats-link-clicks/';
 const ACCESS_COOKIE = 'dh_access';
-const MAX_UPLOAD_BYTES = 5.5 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 const SESSION_COOKIE = 'delet_admin_session';
 const SESSION_DAYS = 30;
 
