@@ -278,7 +278,7 @@
 
     async function checkAdmin(openAfter) {
       try {
-        const res = await fetch('/api/messages', { credentials: 'same-origin' });
+        const res = await fetch('/api/messages', { credentials: 'same-origin', cache: 'no-store' });
         if (!res.ok) {
           inboxBtn.hidden = true;
           if (inboxModal.isOpen()) inboxModal.close();
@@ -301,7 +301,7 @@
 
     inboxBtn.addEventListener('click', () => { checkAdmin(true); });
     checkAdmin(false);
-    setInterval(() => checkAdmin(false), 20000);
+    setInterval(() => checkAdmin(false), 5000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) checkAdmin(false);
     });
