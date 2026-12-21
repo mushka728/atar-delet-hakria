@@ -165,7 +165,7 @@
   function syncPdfButtons() {
     var links = document.querySelectorAll('a[download]');
     links.forEach(function (a) {
-      var btn = a.nextElementSibling;
+      if (a.parentNode && a.parentNode.style) { a.parentNode.style.flexWrap = 'wrap'; a.parentNode.style.rowGap = '8px'; a.parentNode.style.maxWidth = '100%'; } var btn = a.nextElementSibling;
       var hasBtn = btn && btn.dataset && btn.dataset.pdfButton;
       if (!isImageLink(a)) {
         if (hasBtn) btn.style.display = 'none';
@@ -181,7 +181,7 @@
       btn.textContent = '📄 שמירה כ־PDF';
       btn.style.cssText = 'font:inherit;font-weight:700;cursor:pointer;' +
         'background:#fff7ed;color:#c2410c;border:2px solid #fb923c;' +
-        'border-radius:999px;padding:8px 16px;margin-inline-start:8px;' +
+        'border-radius:999px;padding:6px 10px;margin-inline-start:6px;font-size:0.85em;' +
         'white-space:nowrap;';
       btn.addEventListener('click', function (e) {
         e.preventDefault();
