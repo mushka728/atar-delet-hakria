@@ -22,10 +22,21 @@
 
   function targetInfo(t) {
     var href = t.anchor.href || '';
-    var title = (t.anchor.getAttribute('title') || '').trim();
+    var title = '';
+    if (t.isFile) {
+      title = (t.anchor.getAttribute('download') || '').replace(/\.[a-z0-9]{2,5}$/i, '').trim();
+    }
     if (!title) {
-      var heads = document.querySelectorAll('h3');
-      if (heads.length) title = (heads[heads.length - 1].textContent || '').trim();
+      var node = t.anchor;
+      for (var i = 0; i < 6 && node; i++) {
+        node = node.parentElement;
+        if (!node) break;
+        var head = node.querySelector('h3');
+        if (head && (head.textContent || '').trim()) {
+          title = head.textContent.trim();
+          break;
+        }
+      }
     }
     if (!title) title = 'דלת הקריאה';
     var url = /^https?:\/\//.test(href) ? href : location.origin + '/';
