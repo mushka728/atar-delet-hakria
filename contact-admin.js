@@ -1,4 +1,4 @@
-// כפתור "כתבו למנהלת האתר" + תיבת הודעות למנהלת (נטענת דרך inject-download-png.js)
+// כפתור "כאן אפשר ליצור קשר עם מנהלת האתר" + תיבת הודעות למנהלת (נטענת דרך inject-download-png.js)
 (() => {
   'use strict';
   if (window.__deletHakriaContactLoaded) return;
@@ -44,7 +44,7 @@
     .ca-msg-text{white-space:pre-wrap;word-break:break-word;margin:10px 0;font-size:16px;line-height:1.6}
     .ca-delete{background:#fff;border:1px solid #d33;color:#b00020;border-radius:8px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
     .ca-delete:disabled{opacity:.6;cursor:wait}
-    @media (max-width:560px){.ca-bar{flex-wrap:nowrap;gap:6px;padding:5px 8px}.ca-bar-text{display:none}.ca-main-btn{font-size:13px;padding:4px 10px;white-space:nowrap}.ca-inbox-btn{font-size:13px;padding:4px 10px;white-space:nowrap}.ca-card{padding:16px}}
+    @media (max-width:560px){.ca-bar{flex-wrap:wrap;gap:6px;padding:5px 8px}.ca-bar-text{display:none}.ca-main-btn{font-size:12.5px;padding:4px 8px;white-space:nowrap}.ca-inbox-btn{font-size:12.5px;padding:4px 8px;white-space:nowrap}.ca-card{padding:16px}}
   `;
   document.head.appendChild(style);
 
