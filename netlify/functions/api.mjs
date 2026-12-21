@@ -304,11 +304,11 @@ export default async (req) => {
       if (!record || !record.fileKey) return error('קובץ לא נמצא.', 404);
       const blob = await store().get(record.fileKey, { type: 'arrayBuffer' });
       if (!blob) return error('קובץ לא נמצא.', 404);
-      const fileName = encodeURIComponent(record.fileName || 'file');
+      const head = new Uint8Array(blob.slice(0, 16)); const ascii = (a, b) => String.fromCharCode(...head.slice(a, b)); let realType = null, realExt = null; if (head[0] === 0x89 && head[1] === 0x50) { realType = 'image/png'; realExt = '.png'; } else if (head[0] === 0xff && head[1] === 0xd8) { realType = 'image/jpeg'; realExt = '.jpg'; } else if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') { realType = 'image/webp'; realExt = '.webp'; } else if (ascii(0, 3) === 'GIF') { realType = 'image/gif'; realExt = '.gif'; } else if (ascii(0, 4) === '%PDF') { realType = 'application/pdf'; realExt = '.pdf'; } const baseName = (record.fileName || 'file').replace(/\.[a-z0-9]+$/i, ''); const fileName = encodeURIComponent(realExt ? baseName + realExt : (record.fileName || 'file'));
       return new Response(blob, {
         status: 200,
         headers: {
-          'Content-Type': record.fileType || 'application/octet-stream',
+          'Content-Type': realType || record.fileType || 'application/octet-stream',
           'Content-Disposition': `inline; filename*=UTF-8''${fileName}`,
           'Cache-Control': 'public, max-age=3600',
           'X-Content-Type-Options': 'nosniff',
