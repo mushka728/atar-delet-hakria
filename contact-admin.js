@@ -16,7 +16,7 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    .ca-bar{position:sticky;top:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;direction:rtl;background:linear-gradient(90deg,#7b2d8b,#c2187a);color:#fff;padding:9px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+    .ca-bar{position:sticky;top:0;z-index:900;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;direction:rtl;background:linear-gradient(90deg,#7b2d8b,#c2187a);color:#fff;padding:9px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
     .ca-bar-text{font-size:16px;font-weight:600}
     .ca-main-btn{background:#fff;color:#7b1e63;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
     .ca-main-btn:hover{background:#fff0f7}
@@ -44,7 +44,7 @@
     .ca-msg-text{white-space:pre-wrap;word-break:break-word;margin:10px 0;font-size:16px;line-height:1.6}
     .ca-delete{background:#fff;border:1px solid #d33;color:#b00020;border-radius:8px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
     .ca-delete:disabled{opacity:.6;cursor:wait}
-    @media (max-width:560px){.ca-bar-text{display:none}.ca-main-btn{font-size:16px;padding:8px 16px}.ca-card{padding:16px}}
+    @media (max-width:560px){.ca-bar{flex-wrap:nowrap;gap:6px;padding:8px 6px}.ca-bar-text{display:none}.ca-main-btn{font-size:15px;padding:8px 12px;white-space:nowrap}.ca-inbox-btn{font-size:14px;padding:8px 10px;white-space:nowrap}.ca-card{padding:16px}}
   `;
   document.head.appendChild(style);
 
