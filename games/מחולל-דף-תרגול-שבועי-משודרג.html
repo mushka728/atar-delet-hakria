@@ -1,0 +1,156 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מחולל דף תרגול שבועי — דלת הקריאה</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f7f5;margin:0;color:#3f5266}
+.controls{max-width:900px;margin:16px auto;background:#fff;border:2px solid #a8d5c4;border-radius:16px;padding:16px}
+.controls h1{color:#4f9686;margin:0 0 12px;font-size:26px}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+select,button,input[type=text]{font-size:17px;padding:9px 14px;border-radius:10px;border:1.5px solid #6faf9f;background:#fff}
+details{margin-top:12px;border-top:1.5px dashed #a8d5c4;padding-top:10px}
+summary{cursor:pointer;font-weight:bold;color:#4f9686}
+#addMsg{font-weight:bold}
+select,button{font-size:17px;padding:9px 14px;border-radius:10px;border:1.5px solid #6faf9f;background:#fff}
+button{background:#6faf9f;color:#fff;font-weight:bold;cursor:pointer}
+button.secondary{background:#f2a488;border-color:#f2a488}
+.letters{display:flex;flex-wrap:wrap;gap:6px}
+.letters label{background:#eef6f2;border-radius:8px;padding:5px 9px;font-size:18px}
+.sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;border:2.5px solid #6faf9f;border-radius:18px;padding:10mm;box-sizing:border-box}
+.sheet h2{text-align:center;color:#4f9686;margin:2mm 0 5mm}
+.meta{display:flex;justify-content:space-between;border-bottom:2px dashed #f2a488;padding-bottom:3mm}
+.day{border:2px solid;border-radius:12px;margin-top:5mm;overflow:hidden}
+.day-head{display:flex;justify-content:space-between;align-items:center;padding:2mm 4mm;color:#fff;font-weight:bold;font-size:19px}
+.sig{background:#fff;color:#9aa8b5;border-radius:8px;padding:1mm 8mm;font-weight:normal;font-size:14px}
+.line{display:grid;grid-template-columns:24mm 1fr;gap:3mm;align-items:center;padding:2.5mm 3mm}
+.label{font-weight:bold}
+.cells{display:grid;gap:2mm}
+.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}.c1{grid-template-columns:1fr}
+.cell{border:1.5px solid;border-radius:9px;text-align:center;padding:3mm 1mm;font-size:25px;font-weight:bold;min-height:11mm;display:flex;align-items:center;justify-content:center}
+.sentence{font-size:24px}
+.note{max-width:900px;margin:0 auto 20px;text-align:center;color:#777}
+@media print{.controls,.note{display:none}body{background:#fff}.sheet{margin:0;border:none;width:auto;min-height:auto}}
+</style></head><body>
+<div class="controls">
+<h1>מחולל דף תרגול שבועי</h1>
+<p style="background:#fff6db;border:1.5px solid #f2d38a;border-radius:10px;padding:10px 14px;font-weight:bold">יש לעבור על התוצר לפני החלוקה לתלמידים.</p>
+<div class="row"><label>שלב תנועות:
+<select id="stage">
+<option value="0">פתח, קמץ, שווא</option>
+<option value="1">פתח, קמץ, שווא, חיריק</option>
+<option value="2">פתח, קמץ, שווא, חיריק, חולם</option>
+<option value="3">פתח, קמץ, שווא, חיריק, חולם, צירי, סגול</option>
+<option value="4">כל התנועות לפי הסדר</option>
+</select></label><label>להתחיל מיום:
+<select id="startDay">
+<option value="0">יום שני</option>
+<option value="1">יום שלישי</option>
+<option value="2">יום רביעי</option>
+<option value="3">יום חמישי</option>
+<option value="4">יום שישי</option>
+<option value="5">מוצ״ש</option>
+<option value="6">יום ראשון</option>
+</select></label></div>
+<div class="row"><b>מבנה הדף:</b>
+<label><input type="radio" name="layout" value="cons" checked> הברות · מילים · עיצורים</label>
+<label><input type="radio" name="layout" value="sent"> הברות · משפט · מילים</label></div>
+<div class="row"><b>אותיות:</b><div class="letters" id="letters"></div></div>
+<div class="row"><label><input type="checkbox" id="finals"> לכלול אותיות סופיות בעיצורים</label></div>
+<div class="row"><button onclick="generate()">צור דף חדש</button><button class="secondary" onclick="window.print()">הדפסה / שמירה כ־PDF</button></div>
+<details><summary>הוספה למאגר — לבדיקה</summary>
+<div class="row"><select id="addType"><option value="sent">משפט (4–5 מילים)</option><option value="word">מילה אחת</option></select>
+<select id="addStage"><option value="0">מהשלב: פתח, קמץ, שווא</option><option value="1">מהשלב: עד חיריק</option><option value="2">מהשלב: עד חולם</option><option value="3">מהשלב: עד צירי וסגול</option><option value="4">מהשלב: כל התנועות</option></select></div>
+<div class="row"><input type="text" id="addText" size="42" placeholder="כתבי כאן משפט או מילה מנוקדים">
+<button onclick="addExtra()">הוסף למאגר</button><button class="secondary" onclick="clearExtra()">מחק את התוספות שלי</button></div>
+<p id="addMsg"></p><p id="bankCount"></p>
+<p>התוספת תופיע מהשלב שבחרת והלאה. באבטיפוס היא נשמרת רק בדפדפן הזה; באתר עצמו היא תישמר במאגר של האתר.</p></details>
+
+</div>
+<div class="sheet" id="sheet"></div>
+<p class="note" id="note"></p>
+<script>
+const LETTERS=[...'אבגדהוזחטיכלמנסעפצקרשת'], FINALS=[...'ךםןףץ'];
+const DISP={ב:'בּ',כ:'כּ',פ:'פּ',ש:'שׁ'};
+const VOWELS=[['ַ','ָ','ְ'],['ַ','ָ','ְ','ִ'],['ַ','ָ','ְ','ִ','ֹ','וֹ'],['ַ','ָ','ְ','ִ','ֹ','וֹ','ֵ','ֶ'],['ַ','ָ','ְ','ִ','ֹ','וֹ','ֵ','ֶ','וּ','ֻ']];
+const A='אַבָּא סָבָא סַבְתָּא יַלְדָּה אָדָם בַּת אָח גַּנָּן רַב חָכָם שַׂר שָׂרָה אַבְרָהָם חַוָּה מַלְכָּה יָד כַּף אַף גַּב צַוָּאר דָּג צָב פָּרָה נָחָשׁ בַּרְוָז עַכְבָּר פַּרְפַּר נְמָלָה אַוָּז בַּז שָׁפָן סַרְטָן גָּמָל אַיָּל אַרְנָב שַׁחַף חֲגָב חָלָב בָּנָנָה דְּבַשׁ אַגָּס תָּמָר בָּצָל מָרָק בָּשָׂר סַלָּט פַּסְטָה בָּטָטָה אָנָנָס פַּפָּאיָה חַלָּה פַּת דְּלַעַת חַסָּה סַל מַדָּף גַּג קַעֲרָה צַלַּחַת סַפָּה מַחֲבַת קַנְקַן מַגָּשׁ מַחְסָן נַעַל סַנְדָּל מַגָּף דַּף מַחַק צַיָּר חַדָּד מָסָךְ מַתָּנָה שַׁבָּת בְּרָכָה גַּן הַר יָם גַּל עָנָן נָהָר אֲגַם יַעַר עָשָׁן בָּרָק רַעַם טַל אֲדָמָה לַיְלָה מָחָר שָׁנָה חַג חַם קַר רַךְ חָדָשׁ יָשָׁן קָטָן חָזָק חַלָּשׁ קָצָר רָחָב צַר קַל שָׁר רָץ קָם בָּא הָלַךְ צָחַק רָקַד אָכַל שָׁתָה יָשַׁב עָמַד שָׁכַב יָשַׁן קָפַץ בָּכָה כָּתַב קָרָא לָמַד עָבַד שָׁמַר פָּתַח סָגַר לָקַח נָתַן רָאָה שָׁמַע חָשַׁב שָׁאַל עָנָה אָהַב חָלַם שָׂחַק שָׁחָה חָפַר בָּנָה הָרַס צָבַע גָּזַר אָפָה שָׁטַף מָצָא קָנָה מָכַר סָפַר מָדַד שָׁקַל זָרַק תָּפַס בָּעַט דָּחַף מָשַׁךְ יָרַד עָלָה נָפַל רָכַב נָסַע טָס חָזַר יָצָא בָּרַח רָדַף עָצַר סָחַב זָחַל עָזַר תָּפַר הָלְכָה רָקְדָה אָכְלָה פָּתְחָה סָגְרָה כָּתְבָה קָרְאָה שָׁמְרָה לָמְדָה עָבְדָה חָשְׁבָה אָהֲבָה שָׁאֲלָה יָשְׁבָה עָמְדָה שָׁכְבָה יָשְׁנָה קָפְצָה צָחֲקָה בָּכְתָה שָׁתְתָה לָקְחָה נָתְנָה רָאֲתָה שָׁמְעָה עָנְתָה חָלְמָה שָׂחֲקָה שָׁחֲתָה חָפְרָה בָּנְתָה צָבְעָה גָּזְרָה אָפְתָה שָׁטְפָה מָצְאָה קָנְתָה מָכְרָה סָפְרָה מָדְדָה זָרְקָה תָּפְסָה בָּעֲטָה דָּחֲפָה מָשְׁכָה יָרְדָה עָלְתָה נָפְלָה רָכְבָה נָסְעָה חָזְרָה יָצְאָה בָּרְחָה רָדְפָה עָצְרָה סָחֲבָה זָחֲלָה עָזְרָה תָּפְרָה לְבָנָה קְטַנָּה רְחָבָה חֲזָקָה חַלָּשָׁה קְצָרָה חַמָּה קָרָה רַכָּה חֲדָשָׁה יְשָׁנָה חֲכָמָה לָבָן מַמְלָכָה אַהֲבָה כַּעַס פַּחַד גַּאֲוָה עֲנָוָה חָכְמָה דַּעַת בַּקָּשָׁה הַצְלָחָה הַפְתָּעָה הַזְמָנָה הַצָּגָה מַטָּרָה מַחֲשָׁבָה מַאֲכָל מַסָּע מַחְלָקָה מַחְמָאָה תַּחֲנָה אַחַת אַרְבַּע אַרְבָּעָה עֲשָׂרָה מַה כַּמָּה לָמָּה מָתַי אַתָּה אַתְּ'.split(' ');
+const I='אִמָּא כִּתָּה מִיץ אִישׁ שִׁיר מִטָּה סִיר גִּינָּה חִידָה מִלָּה שִׂמְחָה מִשְׁפָּחָה תַּלְמִידָה שִׂמְלָה פָּנִים מִגְדָּל מִסְפָּר מִכְתָּב מִדְבָּר מִזְרָח קִיר גִּיל דִּין מִין עִיר בִּנְיָן עִנְיָן מִשְׁמָר מִפְגָּשׁ מִקְלָט מִסְדָּר מִבְצָר מִשְׁקָל מִשְׂחָק מִטְבָּח דִּירָה גִּיר סִירָה מִשְׁקָפַיִם מִסְפָּרַיִם מִכְנָסַיִם מִטְרִיָּה מִטְלִית מִטְפַּחַת תַּלְמִיד בַּיִת עַיִן זַיִת טַיָּס דַּיָּג צַיָּד חַיָּט סַפָּר נַגָּר צַבָּע בַּנַּאי כַּבַּאי מַזְכִּיר מַזְכִּירָה נָקִי מָהִיר אַמִּיץ בָּרִיא חָרִיף טָעִים הִדְבִּיק הִתְחִיל הִמְשִׁיךְ הִגִּיעַ הִכְנִיס הִקְשִׁיב הִסְבִּיר הִצְלִיחַ הִפְסִיד הִרְוִיחַ פִּיל חֲצִיל עֲנָבִים אֲבַטִּיחַ לַחְמָנִיָּה גְּבִינָה חֲבִיתָה נַקְנִיק פִּיצָה גְּלִידָה סִפְרִיָּה מִדְרָכָה מִסְעָדָה מִרְפָּאָה חֲסִידָה עַכָּבִישׁ תַּנִּין כָּרִישׁ צְבִי חֲזִיר צִדְפָּה'.split(' ');
+const O='טוֹב גָּדוֹל חַלּוֹן כּוֹכָב יוֹנָה שׁוֹפָר כֹּחַ מֹחַ שָׁלוֹם חֲלוֹם מָקוֹם יוֹם אוֹר קוֹל שׁוֹר חֲמוֹר טוֹבָה גְּדוֹלָה תּוֹרָה עוֹלָם אָדוֹן גָּאוֹן נָכוֹן אַחֲרוֹן מָזוֹן אָרוֹן סָלוֹן מָלוֹן בָּלוֹן שָׁעוֹן מָטוֹס חוֹלָה רֹחַב גֹּבַהּ צֹהַר רָחוֹק קָרוֹב גָּבוֹהַּ מוֹרָה דּוֹד דּוֹדָה אָחוֹת דֹּב קוֹף תַּרְנְגוֹל צִפּוֹר חַרְגֹּל חַלָּזוֹן חוֹף רְחוֹב טְרַקְטוֹר קוֹלְנוֹעַ דֹּאַר חוֹל מָתוֹק אָדֹם כָּחֹל יָרֹק צָהֹב שָׁחֹר אָפֹר וָרֹד סָגֹל כָּתֹם אָרֹךְ רָטֹב רֹאשׁ לָשׁוֹן זְרוֹעַ כַּפְתּוֹר וִילוֹן מְנוֹרָה מַחְשָׁבוֹן שׁוֹקוֹלָד סוֹדָה עוֹף מְכוֹנִית אוֹפַנַּיִם מַשָּׂאִית מוֹנִית כַּבָּאִית גִּבְעָה שָׁמַיִם מַיִם'.split(' ');
+const E='סֵפֶר יֶלֶד כֶּלֶב פֶּרַח לֶחֶם בֵּיצָה שֶׁמֶשׁ גֶּשֶׁם אֶרֶץ בֶּגֶד דֶּלֶת חֶדֶר כֶּסֶף נֶשֶׁר עֵץ שֵׁם לֵב אֵשׁ בֵּן חָבֵר שָׁכֵן מַחְבֶּרֶת גֶּזֶר צֶמֶר קֶמַח מֶלַח סֶלַע רֶגֶל יֶרֶק עֶרֶב עֶצֶם חֶבֶל כֶּבֶשׂ פֶּה סֵדֶר קֶשֶׁר גֶּשֶׁר צֶדֶק אֶמֶת חֶסֶד שֶׁקֶט רֶגַע דֶּרֶךְ מֶלֶךְ מוֹרֶה רוֹפֵא שׁוֹטֵר חוֹבֵשׁ מְנַהֵל מְנַהֶלֶת גַּנֶּנֶת אַרְנֶבֶת תַּרְנְגֹלֶת עֵז טָלֶה אַרְיֵה זְאֵב נָמֵר עוֹרֵב עַטְלֵף צְפַרְדֵּעַ שֵׂעָר מֵצַח סַנְטֵר כָּתֵף שֵׁן לֶחִי בֶּטֶן בֶּרֶךְ אֶצְבַּע צִפּוֹרֶן חֶמְאָה פִּלְפֵּל מְלָפְפוֹן אֲפַרְסֵק מִשְׁמֵשׁ קָפֶה תֵּה מְעִיל צָעִיף גֶּרֶב אַרְנָק בֹּקֶר חֹדֶשׁ אֹהֶל אֹזֶן שֶׁלֶג קֶרַח אֶבֶן דֶּשֶׁא עָלֶה עֵמֶק יָרֵחַ מַחְשֵׁב מַקְלֶדֶת מַגֶּבֶת מַבְרֶשֶׁת מַסְרֵק מַרְאָה מַדְבֵּקָה סַרְגֵּל דֶּבֶק צֶבַע מִכְחוֹל רַכֶּבֶת מַכֹּלֶת בְּרֵכָה תֵּאַטְרוֹן חֲבֵרָה שְׁכֵנָה רָחֵל לֵאָה מֹשֶׁה יָפֶה שָׂמֵחַ רָעֵב שָׂבֵעַ צָמֵא עָיֵף חוֹלֶה טִפֵּשׁ כָּבֵד מָלֵא רֵיק יָבֵשׁ קָשֶׁה שָׁמֵן רָזֶה מַחֲנֶה מַעֲשֶׂה מַשְׁקֶה מַחֲזֶה חֹרֶף קֹדֶשׁ אֹרֶז'.split(' ');
+const U='סוּס חָתוּל שֻׁלְחָן סֻכָּה עוּגָה תַּפּוּחַ שׁוּק רוּחַ לוּחַ בּוּבָּה סוּסָה יַלְדוּת בַּגְרוּת תְּשׁוּבָה חֲנֻכָּה סֻלָּם קֻפְסָה חֻלְצָה גֻּמָּה חָתוּךְ בָּרוּךְ שָׁבוּר סָגוּר פָּתוּחַ רָטוּב חָשׁוּב אָהוּב כָּתוּב עָצוּב מַלְכוּת חֲלוּקָה גְּבוּרָה כֻּרְסָה שׁוּעָל יַנְשׁוּף שַׁבְּלוּל זְבוּב יַתּוּשׁ כַּדּוּר קֻבִּיָּה סֻכָּרִיָּה חִפּוּשִׁית תֻּכִּי סֻכָּר מַנְעוּל תְּמוּנָה מוּזֵאוֹן אוֹטוֹבּוּס אַמְבּוּלַנְס חֲנוּת חָמוּץ מָלוּחַ נָמוּךְ מְלֻכְלָךְ מְחֻסְפָּס אֲדֻמָּה כְּחֻלָּה יְרֻקָּה צְהֻבָּה וְרֻדָּה סְגֻלָּה כְּתֻמָּה חוּם שׁוּם תּוּת קִשּׁוּא כְּרוּב כְּרוּבִית בַּקְבּוּק תַּנּוּר'.split(' ');
+const POOLS=[A,[...A,...I],[...A,...I,...O],[...A,...I,...O,...E],[...A,...I,...O,...E,...U]];
+const SENT=[
+['הַיַּלְדָּה הַקְּטַנָּה שָׁרָה וְרָקְדָה בַּגַּן','סָבָא צָחַק וְשָׁר בַּגַּן','סַבְתָּא אָפְתָה חַלָּה לְשַׁבָּת הַמַּלְכָּה','אַבָּא בָּנָה מַדָּף חָדָשׁ','הַדָּג הַקָּטָן שָׁחָה וְקָפַץ בַּיָּם','הַצָּב הַקָּטָן הָלַךְ לַגַּן','הַבַּרְוָז שָׁחָה וְקָפַץ בַּאֲגַם הַקָּטָן','הַנְּמָלָה הַקְּטַנָּה סָחֲבָה פַּת לַגַּן','הַפָּרָה אָכְלָה וְשָׁתְתָה בַּגַּן','הַפַּרְפַּר חָזַר לַגַּן הַקָּטָן','הָאַרְנָב הַקָּטָן קָפַץ וְרָץ בַּגַּן','הַשַּׁחַף הַלָּבָן עָף עַל הַיָּם','הַסַּרְטָן הָלַךְ לַיָּם בַּלַּיְלָה','הַנָּחָשׁ זָחַל בַּיַּעַר הַקָּטָן','הַמַּלְכָּה הַחֲכָמָה יָשְׁבָה עַל הַסַּפָּה','הַגַּנָּן שָׁמַר עַל הַגַּן הַקָּטָן','הַצַּיָּר הַחָכָם צָבַע דַּף חָדָשׁ','הַחָכָם קָרָא וְכָתַב בַּלַּיְלָה','שָׂרָה שָׁרָה בְּרָכָה חֲדָשָׁה לַשַּׁבָּת','חַוָּה נָתְנָה מַתָּנָה חֲדָשָׁה לְסַבְתָּא'],
+['אִמָּא שָׁרָה שִׁיר חָדָשׁ בַּכִּתָּה','הַתַּלְמִידָה כָּתְבָה מִלָּה חֲדָשָׁה בַּכִּתָּה','הַתַּלְמִיד שָׂחַק בְּמִשְׂחָק חָדָשׁ','הָאִישׁ שָׁתָה מִיץ וְאָכַל בָּנָנָה','הַטַּיָּס הָאַמִּיץ טָס עַל הָעִיר','הַדַּיָּג תָּפַס דָּג קָטָן בַּיָּם','הַצַּיָּד רָאָה צְבִי קָטָן בַּיַּעַר','הַחַיָּט תָּפַר שִׂמְלָה חֲדָשָׁה לְסַבְתָּא','הַסַּפָּר גָּזַר וְצָחַק עִם הַתַּלְמִיד','הַנַּגָּר בָּנָה מִטָּה חֲדָשָׁה לַיַּלְדָּה','הַבַּנַּאי בָּנָה בַּיִת חָדָשׁ בָּעִיר','הַכַּבַּאי רָץ וְעָזַר לַתַּלְמִידָה בַּכִּתָּה','הַמַּזְכִּירָה כָּתְבָה מִכְתָּב חָדָשׁ לָאִישׁ','הַפִּיל שָׁחָה וְקָפַץ בַּאֲגַם','הַחֲסִידָה עָפָה עַל הַגִּינָּה הַקְּטַנָּה','הַתַּנִּין הַקָּטָן שָׁחָה בַּיָּם','הַכָּרִישׁ רָדַף אַחַר הַדָּג בַּיָּם','הַצְּבִי קָפַץ וְרָץ בַּיַּעַר','הַחֲזִיר אָכַל חֲצִיל וְשָׁתָה מִיץ','הָעַכָּבִישׁ טָוָה קַו דַּק בַּגִּינָּה'],
+['הַיּוֹנָה עָפָה לַגַּן הַגָּדוֹל','הַצִּפּוֹר שָׁרָה שִׁיר טוֹב בַּגִּינָּה','הַחֲמוֹר סָחַב סַל גָּדוֹל לַגַּן','הַדֹּב אָכַל דְּבַשׁ וְשָׁתָה חָלָב','הַקּוֹף קָפַץ וְצָחַק בַּיַּעַר הַגָּדוֹל','הַתַּרְנְגוֹל קָרָא וְשָׁר בַּגַּן','הַחַלָּזוֹן הָלַךְ לְאַט עַל הַמִּדְרָכָה','הַמּוֹרָה קָרְאָה שִׁיר טוֹב לַתַּלְמִידִים','הַדּוֹדָה אָפְתָה חַלָּה טוֹבָה לַשַּׁבָּת','הָאָחוֹת עָזְרָה לַיַּלְדָּה הַקְּטַנָּה בַּכִּתָּה','הַכּוֹכָב זָרַח בַּלַּיְלָה עַל הַגַּן','אַבָּא פָּתַח חַלּוֹן גָּדוֹל בַּבַּיִת','אִמָּא שָׁתְתָה מִיץ טוֹב בַּגִּינָּה','סָבָא תָּקַע בַּשּׁוֹפָר הַגָּדוֹל','הַדָּג הַטּוֹב שָׁחָה בַּיָּם הַכָּחֹל','הַצָּב הָלַךְ לַגַּן הַגָּדוֹל','הָאִישׁ נָסַע בִּמְכוֹנִית חֲדָשָׁה לָעִיר','סַבְתָּא שָׁתְתָה שׁוֹקוֹלָד חַם בַּגַּן','אַבָּא טָס בְּמָטוֹס גָּדוֹל לָעִיר','הַיַּלְדָּה שָׁרָה שִׁיר טוֹב לַמּוֹרָה'],
+['הַיֶּלֶד קָרָא סֵפֶר חָדָשׁ בַּכִּתָּה','הַכֶּלֶב רָץ בַּגַּן הַיָּרֹק','אִמָּא נָתְנָה לֶחֶם טָעִים לַיֶּלֶד','הַשֶּׁמֶשׁ זָרְחָה וְהַפֶּרַח פָּרַח בַּגַּן','הַחָבֵר שִׂחֵק עִם הַיֶּלֶד בַּגַּן','הַגֶּשֶׁם יָרַד בַּחֹרֶף עַל הָאָרֶץ','סַבְתָּא שָׁרָה שִׁיר יָפֶה לַחֲבֵרִים','הַמּוֹרֶה קָרָא סֵפֶר טוֹב לַיְלָדִים','הָרוֹפֵא עָזַר לַיֶּלֶד הַחוֹלֶה בַּמִּרְפָּאָה','הַשּׁוֹטֵר שָׁמַר עַל הַיְלָדִים בַּדֶּרֶךְ','הַחוֹבֵשׁ חָבַשׁ אֶת הַיֶּלֶד הַקָּטָן','הַמֶּלֶךְ יָשַׁב עַל הַכִּסֵּא הַגָּדוֹל','הַשָּׁכֵן נָתַן לֶחֶם טָעִים לַחָבֵר','הַחֲבֵרָה שָׁרָה שִׁיר יָפֶה לַשְּׁכֵנָה','הָעוֹרֵב עָף עַל הָעֵץ הַגָּדוֹל','הָעַטְלֵף עָף בַּלַּיְלָה עַל הַגַּן','הַצְּפַרְדֵּעַ קָפְצָה לַאֲגַם הַקָּטָן','הָאַרְיֵה שָׁאַג בַּיַּעַר הַגָּדוֹל','הַזְּאֵב רָדַף אַחַר הַכֶּבֶשׂ בַּגַּן','הַנָּמֵר רָץ מַהֵר בַּיַּעַר הַגָּדוֹל'],
+['הַחָתוּל יָשַׁב עַל הַשֻּׁלְחָן הַגָּדוֹל','הַסּוּס רָץ בַּשָּׂדֶה עִם הַיֶּלֶד','אִמָּא שָׂמָה עוּגָה עַל הַשֻּׁלְחָן','הַיֶּלֶד אָכַל תַּפּוּחַ אָדֹם טָעִים','הַצִּפּוֹר עָפָה מֵעַל הַסֻּכָּה בַּגַּן','סָבָא קָרָא סֵפֶר טוֹב בַּסֻּכָּה','הַכֶּלֶב שָׁתָה מַיִם וְרָץ לַגַּן','הַשּׁוּעָל רָדַף אַחַר הַתַּרְנְגֹלֶת בַּגַּן','הַיַּנְשׁוּף עָף בַּלַּיְלָה עַל הַגַּן','הַשַּׁבְּלוּל הָלַךְ לְאַט עַל הַמִּדְרָכָה','הַזְּבוּב עָף עַל הָעוּגָה הַמְּתוּקָה','הַיַּתּוּשׁ עָף בַּחֶדֶר הַקָּטָן','הַתֻּכִּי שָׁר שִׁיר יָפֶה בַּגַּן','הַחִפּוּשִׁית הָלְכָה עַל הַפֶּרַח הַיָּפֶה','הַבּוּבָּה יָשְׁבָה עַל הַכִּסֵּא הַקָּטָן','הַסּוּסָה רָצָה בַּשָּׂדֶה הַיָּרֹק','הַיֶּלֶד לָבַשׁ חֻלְצָה כְּחֻלָּה חֲדָשָׁה','סָבָא יָשַׁב עַל הַכֻּרְסָה הַגְּדוֹלָה','הַמּוֹרָה כָּתְבָה עַל הַלּוּחַ הַגָּדוֹל','הָרוּחַ נָשְׁבָה וְהַפֶּרַח רָקַד בַּגַּן']];
+const DAYS=['יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','מוצ״ש','יום ראשון'];
+const COLORS=[['#f4a988','#fdecec','#fff1e6','#d98c6a'],['#8fcb9b','#e6f4ea','#f0f8ec','#5fa878'],['#8ec8e8','#e3f2fb','#edf7fd','#5b9bc4'],['#b7a6e3','#efeafb','#f6f1fc','#8d7cc2'],['#f2a7c3','#fdecf3','#fff0f6','#d67fa3'],['#f2d38a','#fff6db','#fff9e8','#c9a94e'],['#7fc8bc','#e0f5f1','#eaf8f5','#4fa396']];
+
+const ALLOWED=[['\u05b7','\u05b8','\u05b0','\u05b2'],['\u05b7','\u05b8','\u05b0','\u05b2','\u05b4'],['\u05b7','\u05b8','\u05b0','\u05b2','\u05b4','\u05b9','\u05b3'],['\u05b7','\u05b8','\u05b0','\u05b2','\u05b4','\u05b9','\u05b3','\u05b5','\u05b6','\u05b1'],['\u05b7','\u05b8','\u05b0','\u05b2','\u05b4','\u05b9','\u05b3','\u05b5','\u05b6','\u05b1','\u05bb']];
+const MARK_NAMES={'\u05b4':'חיריק','\u05b9':'חולם','\u05b5':'צירי','\u05b6':'סגול','\u05bb':'קובוץ או שורוק','\u05b1':'חטף־סגול','\u05b3':'חטף־קמץ'};
+let extra={words:[],sents:[]};
+try{const saved=JSON.parse(localStorage.getItem('deletGeneratorExtraV1')||'null');if(saved&&saved.words&&saved.sents)extra=saved;}catch(e){}
+function saveExtra(){try{localStorage.setItem('deletGeneratorExtraV1',JSON.stringify(extra));}catch(e){}}
+function updateCounts(){const baseWords=new Set(POOLS[4]).size,baseSents=SENT.reduce((n,a)=>n+a.length,0);
+ document.getElementById('bankCount').textContent=`במאגר עכשיו: ${baseWords+extra.words.length} מילים ו־${baseSents+extra.sents.length} משפטים (מהם תוספות שלך: ${extra.words.length} מילים, ${extra.sents.length} משפטים).`;}
+function addExtra(){
+ const type=document.getElementById('addType').value,stage=+document.getElementById('addStage').value;
+ const text=document.getElementById('addText').value.trim().replace(/\s+/g,' ');
+ const msg=document.getElementById('addMsg');const fail=t=>{msg.textContent='⚠️ '+t;msg.style.color='#c0392b';};
+ if(!text)return fail('לא כתבת כלום.');
+ const words=text.split(' ');
+ if(type==='sent'&&(words.length<4||words.length>5))return fail(`משפט צריך להיות 4 או 5 מילים, וכתבת ${words.length}.`);
+ if(type==='word'&&words.length!==1)return fail('מילה צריכה להיות מילה אחת בלבד.');
+ if(words.some(w=>![...w].some(c=>c>='\u05b0'&&c<='\u05bb')))return fail('כל מילה צריכה להיות מנוקדת.');
+ const bad=[...text].find(c=>c>='\u05b0'&&c<'\u05bc'&&!ALLOWED[stage].includes(c));
+ if(stage<4&&text.includes('וּ'))return fail('בשלב שבחרת עוד לא למדו קובוץ או שורוק, אז אי אפשר להוסיף את זה לשלב הזה.');
+ if(bad)return fail(`בשלב שבחרת עוד לא למדו ${MARK_NAMES[bad]||'את התנועה הזו'}, אז אי אפשר להוסיף את זה לשלב הזה.`);
+ const existing=type==='sent'?[...SENT.flat(),...extra.sents.map(x=>x.text)]:[...POOLS[4],...extra.words.map(x=>x.text)];
+ if(existing.includes(text))return fail('זה כבר נמצא במאגר.');
+ (type==='sent'?extra.sents:extra.words).push({stage,text});saveExtra();updateCounts();
+ document.getElementById('addText').value='';msg.textContent='✅ נוסף למאגר.';msg.style.color='#4f9686';generate();
+}
+function clearExtra(){extra={words:[],sents:[]};saveExtra();updateCounts();
+ const msg=document.getElementById('addMsg');msg.textContent='התוספות שלך נמחקו מהדפדפן הזה.';msg.style.color='#4f9686';generate();}
+
+const lettersBox=document.getElementById('letters');
+LETTERS.forEach(ch=>{lettersBox.innerHTML+=`<label><input type="checkbox" value="${ch}" checked> ${DISP[ch]||ch}</label>`;if('בכפ'.includes(ch))lettersBox.innerHTML+=`<label><input type="checkbox" value="${ch}|" checked> ${ch}</label>`});
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function take(pool,n){let out=[];while(out.length<n){out.push(...shuffle(pool))}return out.slice(0,n)}
+function syllable(ch,v){const plain=ch.endsWith('|');const base=plain?ch[0]:ch;const d=plain?base:(DISP[base]||base);ch=base;if(v==='וֹ')return ch==='ו'?'וֹ':d+'וֹ';if(v==='וּ')return ch==='ו'?'וּ':d+'וּ';if(v==='ְ'&&'אהחע'.includes(ch))return d+'ֲ';return d+v}
+function generate(){
+ const stage=+document.getElementById('stage').value;
+ const layout=document.querySelector('input[name=layout]:checked').value;
+ const selected=[...lettersBox.querySelectorAll('input:checked')].map(x=>x.value);
+ const letters=selected.length?selected:LETTERS;
+ const vowels=VOWELS[stage];
+ const pool=[...new Set([...POOLS[stage],...extra.words.filter(x=>x.stage<=stage).map(x=>x.text)])];
+ const baseLetters=letters.map(c=>c.replace('|',''));const filtered=pool.filter(w=>[...w.replace(/[\u05b0-\u05bd\u05c1\u05c2]/g,'')].every(c=>baseLetters.includes(c)||FINALS.includes(c)));
+ const useFiltered=filtered.length>=35;
+ const words=take(useFiltered?filtered:pool,35);
+ const sents=shuffle([...SENT[stage],...extra.sents.filter(x=>x.stage<=stage).map(x=>x.text)]);
+ const consPool=document.getElementById('finals').checked?[...letters,...FINALS]:letters;
+ const cons=take(consPool,35);
+ const sylLetters=take(letters,28);
+ let html=`<h2>דף תרגול קריאה שבועי</h2><div class="meta"><span>שם: __________</span><span>שבוע: __________</span></div>`;
+ const startDay=+document.getElementById('startDay').value; const orderedDays=DAYS.slice(startDay).concat(DAYS.slice(0,startDay)); orderedDays.forEach((day,di)=>{
+  const [main,light,alt,accent]=COLORS[di];
+  const syll=[0,1,2,3].map(i=>syllable(sylLetters[di*4+i],vowels[(di*4+i)%vowels.length]));
+  const dayWords=words.slice(di*5,di*5+5), dayCons=cons.slice(di*5,di*5+5);
+  const cells=(arr,cls,bg)=>`<div class="cells ${cls}">${arr.map(x=>`<div class="cell" style="background:${bg};border-color:${accent}">${x}</div>`).join('')}</div>`;
+  html+=`<section class="day" style="border-color:${main}"><div class="day-head" style="background:${main}"><span>${day}</span><span class="sig">חתימה:</span></div>`;
+  html+=`<div class="line"><span class="label" style="color:${accent}">הברות</span>${cells(syll,'c4',light)}</div>`;
+  if(layout==='cons'){
+   html+=`<div class="line"><span class="label" style="color:${accent}">מילים</span>${cells(dayWords,'c5',alt)}</div>`;
+   html+=`<div class="line"><span class="label" style="color:${accent}">עיצורים</span>${cells(dayCons.map(c=>c.endsWith('|')?c[0]:(DISP[c]||c)),'c5',light)}</div>`;
+  }else{
+   html+=`<div class="line"><span class="label" style="color:${accent}">משפט</span><div class="cells c1"><div class="cell sentence" style="background:${alt};border-color:${accent}">${sents[di]}</div></div></div>`;
+   html+=`<div class="line"><span class="label" style="color:${accent}">מילים</span>${cells(dayWords,'c5',light)}</div>`;
+  }
+  html+='</section>';
+ });
+ document.getElementById('sheet').innerHTML=html;
+ document.getElementById('note').textContent=useFiltered?'':'שימי לב: באותיות שבחרת אין מספיק מילים אמיתיות במאגר, לכן המילים נבחרו מכל המאגר של השלב.';
+}
+updateCounts();
+generate();
+</script></body></html>
