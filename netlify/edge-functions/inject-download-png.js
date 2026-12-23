@@ -160,10 +160,10 @@ export default async (request, context) => {
   const isHome = pathname === '/' || pathname === '/index.html';
   const tag = isHome
     ? '<script src="/download-png.js?v=4" defer></script>' +
-      '<script src="/reading-general.js?v=8" defer></script>' +
+      '<script src="/reading-general.js?v=9" defer></script>' +
       '<script src="/share-file.js?v=4" defer></script>' +
       '<script src="/contact-admin.js?v=7" defer></script>' +
-      '<script src="/share-category.js?v=6" defer></script>' + '<script src="/pyramid-stories.js?v=2" defer></script>' +
+      '<script src="/share-category.js?v=6" defer></script>' + '<script src="/pyramid-stories.js?v=3" defer></script>' +
       HOME_BUTTON
     : HOME_BUTTON;
   const at = html.lastIndexOf('</body>');
