@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 if(window.__shareCategoryInstalled)return;window.__shareCategoryInstalled=true;
-var VOWELS=['קמץ פתח','צירה סגול','חיריק','חולם','שורוק קובוץ','שווא'];
+var VOWELS=['קמץ ופתח','צירי וסגול','חיריק','חולם','שורוק וקובוץ','שווא','קמץ פתח','צירה סגול','שורוק קובוץ'];
 function norm(s){return (s||'').replace(/[\u200f\u200e]/g,'').replace(/[,،]/g,' ').replace(/\s+/g,' ').trim();}
 function catForHeading(t){
  t=norm(t);
@@ -12,7 +12,7 @@ function catForHeading(t){
  if(t==='פעילויות אינטראקטיביות')return['interactive','פעילויות אינטראקטיביות'];
  if(t==='תרגול קריאה לפי ימים')return['generator','תרגול קריאה לפי ימים'];
  var m=t.match(/^אות\s+(\S+)$/);if(m)return['letter-'+m[1],'אות '+m[1]];
- for(var i=0;i<VOWELS.length;i++){if(t===VOWELS[i]||t===VOWELS[i].replace(/ /g,' / '))return['vowel-'+VOWELS[i],VOWELS[i]];}
+ for(var i=0;i<VOWELS.length;i++){if(t===VOWELS[i])return['vowel-'+VOWELS[i],VOWELS[i]];}
  return null;
 }
 function urlFor(cat){return location.origin+'/?cat='+encodeURIComponent(cat);}
@@ -58,7 +58,7 @@ function scan(){
  document.querySelectorAll('button,a').forEach(function(el){
   if(el.classList.contains('share-cat-btn'))return;
   var t=norm(el.textContent);
-  if(t.indexOf('פעילויות אינטראקטיביות')!==-1&&t.length<60)addAfter(el,'פעילויות אינטראקטיביות','interactive');
+  if(t.indexOf('פעילויות אינטראקטיביות')!==-1&&t.length<140)addAfter(el,'פעילויות אינטראקטיביות','interactive');
   else if((el.getAttribute&&((el.getAttribute('href')||'').indexOf('reading-generator')!==-1))||t.indexOf('תרגול קריאה לפי ימים')!==-1)addAfter(el,'תרגול קריאה לפי ימים','generator');
  });
 }
