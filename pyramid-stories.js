@@ -64,7 +64,7 @@
         'padding:20px 14px;text-align:center;color:#2d2a26;box-sizing:border-box">' +
           '<div style="font-size:34px;line-height:1">📅</div>' +
           '<div style="font-size:19px;font-weight:800;margin-top:8px">מחולל דף תרגול שבועי</div>' +
-          '<div style="font-size:14px;color:#7a6a55;margin-top:4px">יצירת דף תרגול להדפסה לפי תנועות ואותיות</div>' +
+          '<div style="font-size:14px;color:#7a6a55;margin-top:4px">מחולל דפי תרגול שבועיים: הברות ומילים לפי התנועות והאותיות שתבחרו, עם אפשרות להוסיף משפט.</div>' +
         '</a>' +
         '<button type="button" id="pyramid-open-folder" ' +
         'style="flex:1 1 240px;max-width:380px;background:#fff;border:2px solid #bcd8f0;border-radius:16px;' +
