@@ -10,7 +10,7 @@ function catForHeading(t){
  if(t==='תנועות וניקוד')return['vowels','תנועות וניקוד'];
  if(t==='אותיות האלף-בית'||t==='אותיות')return['letters','אותיות'];
  if(t==='פעילויות אינטראקטיביות')return['interactive','פעילויות אינטראקטיביות'];
- if(t==='תרגול קריאה לפי ימים')return['generator','תרגול קריאה לפי ימים'];
+ if(t==='תרגול קריאה לפי ימים')return['generator','תרגול קריאה לפי ימים']; if(t==='סיפורי פירמידה')return['pyramid','סיפורי פירמידה'];
  var m=t.match(/^ה?אות\s+(\S+)$/);if(m)return['letter-'+m[1],'אות '+m[1]];
  for(var i=0;i<VOWELS.length;i++){if(t===VOWELS[i])return['vowel-'+VOWELS[i],VOWELS[i]];}
  return null;
@@ -84,7 +84,7 @@ function findClickable(cat){
  return null;
 }
 function openDeepLink(){
- var cat=new URLSearchParams(location.search).get('cat');if(!cat)return;
+ var cat=new URLSearchParams(location.search).get('cat');if(!cat||cat==='pyramid'||cat==='weekly')return;
  var tries=0;
  var iv=setInterval(function(){
   tries++;if(tries>200){clearInterval(iv);return;}
