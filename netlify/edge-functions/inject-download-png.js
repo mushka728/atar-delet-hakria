@@ -13,7 +13,7 @@ export default async (request, context) => {
   if (html.includes('/share-file.js')) {
     return new Response(html, { status: response.status, headers: response.headers });
   }
-  const tag = '<script src="/download-png.js?v=4" defer></script>'  + '<script src="/reading-general.js?v=4" defer></script>' +
+  const tag = '<script src="/download-png.js?v=4" defer></script>'  + '<script src="/reading-general.js?v=5" defer></script>' +
     '<script src="/share-file.js?v=4" defer></script>' + '<script src="/contact-admin.js?v=7" defer></script>';
   const at = html.lastIndexOf('</body>');
   html = at === -1 ? html + tag : html.slice(0, at) + tag + html.slice(at);
