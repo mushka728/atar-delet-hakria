@@ -260,12 +260,12 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
     }
 
     // ---------- Protected interactive games ----------
-    if (path === '/api/game/alef' && method === 'GET') {
+    if ((path === '/api/game/alef' || path === '/api/game/reading-generator') && method === 'GET') {
       if (!(await hasAccess(req))) return locked();
-      const candidates = [
-        `${process.cwd()}/games/alef.html`,
-        '/var/task/games/alef.html',
-        new URL('../../games/alef.html', import.meta.url).pathname,
+      const gameFile = path.endsWith('reading-generator') ? 'reading-generator.html' : 'alef.html'; const candidates = [
+        `${process.cwd()}/games/${gameFile}`,
+        `/var/task/games/${gameFile}`,
+        new URL(`../../games/${gameFile}`, import.meta.url).pathname,
       ];
       for (const candidate of candidates) {
         try {
@@ -276,7 +276,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
               'Content-Type': 'text/html; charset=utf-8',
               'Cache-Control': 'private, max-age=3600',
               'X-Content-Type-Options': 'nosniff',
-              'Content-Security-Policy': 'sandbox allow-scripts',
+              'Content-Security-Policy': 'sandbox allow-scripts allow-same-origin allow-modals',
             },
           });
         } catch { /* try next candidate */ }
