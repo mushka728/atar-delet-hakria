@@ -41,15 +41,20 @@ function share(label,cat){
  if(isMobile&&navigator.share){navigator.share({title:label+' — דלת הקריאה',text:text,url:url}).catch(function(){});}
  else openMenu(label,url,text);
 }
+function bindBtn(b,label,cat){
+ b.setAttribute('aria-label','שיתוף קישור לקטגוריה '+label);b.title='שיתוף קישור לקטגוריה '+label;
+ b.onclick=function(e){e.preventDefault();e.stopPropagation();share(label,cat);};
+}
 function makeBtn(label,cat){
  var b=document.createElement('button');b.type='button';b.className='share-cat-btn';b.textContent='🔗 שיתוף';
- b.setAttribute('aria-label','שיתוף קישור לקטגוריה '+label);b.title='שיתוף קישור לקטגוריה '+label;
  b.style.cssText='display:inline-flex;align-items:center;align-self:center;gap:4px;margin-inline-start:10px;padding:5px 12px;border:1.5px solid #d8a05a;border-radius:999px;background:#fff8ee;color:#8a5a1e;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;vertical-align:middle;white-space:nowrap';
- b.onclick=function(e){e.preventDefault();e.stopPropagation();share(label,cat);};
- return b;
+ bindBtn(b,label,cat);return b;
 }
 function addAfter(el,label,cat){
- if(!el||el.dataset.shareCatAdded)return;el.dataset.shareCatAdded=cat;
+ if(!el)return;
+ var next=el.nextElementSibling;
+ if(next&&next.classList&&next.classList.contains('share-cat-btn')){if(el.dataset.shareCatAdded!==cat){el.dataset.shareCatAdded=cat;bindBtn(next,label,cat);}return;}
+ el.dataset.shareCatAdded=cat;
  el.insertAdjacentElement('afterend',makeBtn(label,cat));
 }
 function scan(){
