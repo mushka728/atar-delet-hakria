@@ -44,6 +44,19 @@ button.share{background:linear-gradient(180deg,#7b2ff7,#5a189a);border-color:#3c
 #shareMenu .fmt-pdf{background:linear-gradient(180deg,#1976ff,#0b4fbf);border:2px solid #083f9c;cursor:pointer;flex:1}
 #shareLinks{display:none;margin-top:12px;padding-top:12px;border-top:2px dashed #b388ff}
 #shareLinks.show{display:block}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.topbar h1{margin:0}
+button.share-gen{background:#f6efff;color:#5a189a;border:2px solid #7b2ff7;box-shadow:0 3px 0 rgba(90,24,154,.35);min-height:44px;padding:8px 16px;font-size:16px;border-radius:999px}
+#genShareMenu{display:none;margin:10px 0;padding:12px;border:2px solid #7b2ff7;border-radius:14px;background:#f6efff}
+#genShareMenu.show{display:block}
+#genShareMenu .row{margin:0}
+#genShareMenu a,#genShareMenu button{display:inline-block;min-height:48px;padding:11px 16px;border-radius:12px;color:#fff;text-decoration:none;font-weight:bold;font-size:17px;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+#genShareMenu a:active{transform:translateY(3px) scale(.98)}
+#genShareMenu .wa{background:#128c4a}#genShareMenu .mail{background:#0b5ed7}#genShareMenu .copy{background:#5a189a;border:2px solid rgba(0,0,0,.18);cursor:pointer}
+#genShareMenu .share-title{font-size:18px;font-weight:bold;color:#5a189a;margin:2px 0 10px}
+#genShareStatus{display:none;margin:10px 0 2px;padding:10px 14px;border-radius:12px;background:#e8f7ee;border:2px solid #159947;color:#14532d;font-size:16px;font-weight:bold}
+#genShareStatus.show{display:block}
+#genShareStatus.warn{background:#fff6db;border-color:#e0a800;color:#664d00}
 .sheet,.day,.day-head,.cell{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media (max-width:700px){.sheet{padding:4mm}.line{grid-template-columns:16mm 1fr;gap:2mm;padding:2mm 2mm}.cell{font-size:18px;min-height:9mm;padding:2mm 0}.sentence{font-size:17px}.day-head{font-size:16px}.meta{flex-wrap:wrap;gap:2mm}.controls{margin:8px;padding:12px}}
 .sheet{width:210mm;max-width:100%;min-height:297mm;margin:16px auto;background:#fff;border:2.5px solid #6faf9f;border-radius:18px;padding:10mm;box-sizing:border-box}
@@ -65,7 +78,9 @@ button.share{background:linear-gradient(180deg,#7b2ff7,#5a189a);border-color:#3c
 @media print{.controls,.note{display:none}body{background:#fff}.sheet{margin:0;border:none;width:auto;max-width:none;min-height:auto;padding:0;border-radius:0}.sheet-head{margin-bottom:1mm}.sheet-logo{height:12mm}.sheet h2{font-size:20px;margin:0}.meta{padding-bottom:2mm}.day{margin-top:2.2mm;border-radius:8px}.day-head{padding:1mm 3mm;font-size:15px}.sig{font-size:12px;padding:.5mm 6mm}.line{grid-template-columns:18mm 1fr;gap:2mm;padding:1.1mm 2mm}.label{font-size:14px}.cells{gap:1.5mm}.cell{font-size:19px;min-height:7.5mm;padding:1mm 0;border-radius:6px}.sentence{font-size:18px}}
 </style></head><body>
 <div class="controls">
-<h1>מחולל דף תרגול שבועי</h1>
+<div class="topbar"><h1>מחולל דף תרגול שבועי</h1><button class="share-gen" onclick="shareGenerator(this)">🔗 שיתוף המחולל</button></div>
+<div id="genShareMenu"><div class="share-title">שיתוף המחולל עצמו:</div><div class="row"><a class="wa" id="genShareWa" target="_blank" rel="noopener">💬 שיתוף בוואטסאפ</a><a class="mail" id="genShareMail">✉️ שיתוף במייל</a><button class="copy" onclick="copyShareLink(this,true)">🔗 העתקת קישור</button></div></div>
+<div id="genShareStatus" role="status" aria-live="polite"></div>
 <p style="background:#fff6db;border:1.5px solid #f2d38a;border-radius:10px;padding:10px 14px;font-weight:bold">יש לעבור על התוצר לפני החלוקה לתלמידים.</p>
 <div class="row"><b>תנועות:</b><div class="vowels">
 <label class="locked"><input type="checkbox" name="vowel" value="kp" checked disabled> קמץ־פתח</label>
@@ -90,7 +105,7 @@ button.share{background:linear-gradient(180deg,#7b2ff7,#5a189a);border-color:#3c
 <label><input type="radio" name="layout" value="sent"> הברות · משפט · מילים</label></div>
 <div class="row"><b>אותיות:</b><div class="letters" id="letters"></div></div>
 <div class="row"><label><input type="checkbox" id="finals"> לכלול אותיות סופיות בעיצורים</label></div>
-<div class="row actions"><button class="generate" onclick="generateWithFeedback(this)">✨ צור דף חדש</button><button class="pptx" onclick="downloadPptx(this)">⬇️ הורדת PowerPoint לעריכה</button><button class="pdf" onclick="savePdf(this)">⬇️ שמירה כ־PDF</button><button class="secondary" onclick="printSheet(this)">🖨️ הדפסה</button><button class="share" onclick="shareSheet(this)">🔗 שיתוף</button></div>
+<div class="row actions"><button class="generate" onclick="generateWithFeedback(this)">✨ צור דף חדש</button><button class="pptx" onclick="downloadPptx(this)">⬇️ הורדת PowerPoint לעריכה</button><button class="pdf" onclick="savePdf(this)">⬇️ שמירה כ־PDF</button><button class="secondary" onclick="printSheet(this)">🖨️ הדפסה</button><button class="share" onclick="shareSheet(this)">🔗 שיתוף הדף שיצא</button></div>
 <div id="shareMenu"><div class="share-title">איך לשתף את התוצר עצמו?</div><div class="row"><button class="fmt-pptx" onclick="shareFormat('pptx',this)">📝 שיתוף כ־PowerPoint לעריכה</button><button class="fmt-pdf" onclick="shareFormat('pdf',this)">📄 שיתוף כ־PDF</button></div><div id="shareLinks"><div class="share-title">אפשר גם לשתף קישור למחולל:</div><div class="row"><a class="wa" id="shareWa" target="_blank" rel="noopener">💬 שיתוף בוואטסאפ</a><a class="mail" id="shareMail">✉️ שיתוף במייל</a><button class="copy" onclick="copyShareLink(this)">🔗 העתקת קישור</button></div></div></div>
 <div id="downloadStatus" role="status" aria-live="polite"></div>
 <p class="hint">בטלפון ייפתח חלון שיתוף/שמירה לקובץ. כפתור השיתוף מאפשר לשתף את התוצר עצמו כ־PowerPoint לעריכה או כ־PDF.</p>
@@ -538,20 +553,48 @@ async function downloadPptx(btn){
  }finally{if(btn)btn.disabled=false;}
 }
 
-const SHARE_URL='https://atar-delet-hakria.netlify.app/api/game/reading-generator';
-const SHARE_TEXT='מחולל דפי תרגול קריאה לפי ימים של "דלת הקריאה": בוחרים תנועות ואותיות ומקבלים דף שבועי מוכן להדפסה, ל־PDF או ל־PowerPoint לעריכה. האתר סגור ופתוח למי שיש גישה.';
+const SHARE_URL='https://atar-delet-hakria.netlify.app/?cat=generator';
+const SHARE_TEXT='מחולל דפי תרגול קריאה לפי ימים של "דלת הקריאה": בוחרים תנועות ואותיות ומקבלים דף שבועי מוכן להדפסה, ל־PDF או ל־PowerPoint לעריכה. הקישור נפתח למי שיש גישה לאתר.';
 function shareMenuLinks(){
  const wa=document.getElementById('shareWa'),mail=document.getElementById('shareMail');
- if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(SHARE_TEXT+' '+SHARE_URL);
- if(mail)mail.href='mailto:?subject='+encodeURIComponent('מחולל דפי תרגול קריאה לפי ימים — דלת הקריאה')+'&body='+encodeURIComponent(SHARE_TEXT+'\n'+SHARE_URL);
+ const gwa=document.getElementById('genShareWa'),gmail=document.getElementById('genShareMail');
+ const waHref='https://wa.me/?text='+encodeURIComponent(SHARE_TEXT+' '+SHARE_URL);
+ const mailHref='mailto:?subject='+encodeURIComponent('מחולל דפי תרגול קריאה לפי ימים — דלת הקריאה')+'&body='+encodeURIComponent(SHARE_TEXT+'\n'+SHARE_URL);
+ if(wa)wa.href=waHref;
+ if(mail)mail.href=mailHref;
+ if(gwa)gwa.href=waHref;
+ if(gmail)gmail.href=mailHref;
 }
-async function copyShareLink(btn){
+function setGenStatus(html,warn){
+ const box=document.getElementById('genShareStatus');
+ if(!box)return;
+ box.innerHTML=html;box.className='show'+(warn?' warn':'');
+}
+async function shareGenerator(btn){
  pressFeedback(btn);
- try{await navigator.clipboard.writeText(SHARE_URL);setStatus('✅ הקישור למחולל הועתק. אפשר להדביק אותו בכל מקום.');}
+ shareMenuLinks();
+ const menu=document.getElementById('genShareMenu');
+ const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+ if(isMobile&&navigator.share){
+  try{
+   await navigator.share({title:'מחולל דפי תרגול קריאה לפי ימים — דלת הקריאה',text:SHARE_TEXT,url:SHARE_URL});
+   if(menu)menu.classList.remove('show');
+   setGenStatus('✅ המחולל שותף דרך חלון השיתוף.');
+   return;
+  }catch(e){
+   if(e&&e.name==='AbortError'){setGenStatus('ℹ️ חלון השיתוף נסגר. אפשר לשתף גם מהאפשרויות שלמטה.',true);}
+  }
+ }
+ if(menu)menu.classList.toggle('show');
+}
+async function copyShareLink(btn,top){
+ pressFeedback(btn);
+ const say=(m,w)=>{if(top)setGenStatus(m,w);else setStatus(m,w);};
+ try{await navigator.clipboard.writeText(SHARE_URL);say('✅ הקישור למחולל הועתק. אפשר להדביק אותו בכל מקום.');}
  catch(e){
   const ta=document.createElement('textarea');ta.value=SHARE_URL;document.body.appendChild(ta);ta.select();
-  try{document.execCommand('copy');setStatus('✅ הקישור למחולל הועתק. אפשר להדביק אותו בכל מקום.');}
-  catch(e2){setStatus('ℹ️ הקישור למחולל: <b>'+SHARE_URL+'</b>',true);}
+  try{document.execCommand('copy');say('✅ הקישור למחולל הועתק. אפשר להדביק אותו בכל מקום.');}
+  catch(e2){say('ℹ️ הקישור למחולל: <b>'+SHARE_URL+'</b>',true);}
   ta.remove();
  }
 }
