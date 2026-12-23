@@ -31,7 +31,7 @@
     link.style.cssText += ';flex:1 1 0;padding:12px 8px;margin:0;box-sizing:border-box;min-width:0;width:auto';
     wrap.appendChild(card);
     wrap.appendChild(link);
-    [card, link].forEach(function (el) { Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) { n.style.whiteSpace = 'normal'; n.style.minWidth = '0'; n.style.fontSize = '13px'; n.style.lineHeight = '1.25'; if (/^(\d+ קישורים|קישור \d+)$/.test(n.textContent.trim())) n.style.display = 'none'; }); }); applying = false;
+    [card, link].forEach(function (el) { Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) { n.style.whiteSpace = 'normal'; n.style.minWidth = '0'; n.style.fontSize = '13px'; n.style.lineHeight = '1.25'; if (/^(\d+ קישורים|קישור \d+)$/.test(n.textContent.trim())) n.style.display = 'none'; n.style.overflow = 'visible'; n.style.textOverflow = 'clip'; n.style.height = 'auto'; if (/^[🎮📅]$/.test(n.textContent.trim())) { n.style.width = '44px'; n.style.height = '44px'; n.style.minWidth = '44px'; n.style.fontSize = '20px'; n.style.flex = '0 0 44px'; } }); }); applying = false;
   }
   function start() {
     apply();
