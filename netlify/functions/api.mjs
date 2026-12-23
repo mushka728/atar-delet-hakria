@@ -29,7 +29,7 @@ const ALLOWED_TYPES = new Set([
   'image/gif',
   'application/pdf',
   'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',   'application/vnd.ms-powerpoint',   'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 ]);
 
 function store() {
@@ -426,7 +426,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
         }
         const type = metadata.fileType || uploaded.type || 'application/octet-stream';
         if (!ALLOWED_TYPES.has(type)) {
-          return error('סוג קובץ לא נתמך. אפשר להעלות תמונות, PDF או מסמכי Word.');
+          return error('סוג קובץ לא נתמך. אפשר להעלות תמונות, PDF, מסמכי Word או PowerPoint.');
         }
         fileKey = `files/${id}`;
         fileName = metadata.fileName || uploaded.name || fileName || 'קובץ';
