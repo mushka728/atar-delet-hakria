@@ -27,6 +27,59 @@ const HOME_BUTTON = `<script>
     'direction:rtl;cursor:pointer;-webkit-tap-highlight-color:transparent';
   a.onmouseenter = function () { a.style.background = '#5b21b6'; };
   a.onmouseleave = function () { a.style.background = '#6d28d9'; };
+  a.addEventListener('pointerdown', function () { a.style.transform = 'scale(.96)'; a.style.opacity = '.85'; });
+  a.addEventListener('click', function (e) {
+    var p = location.pathname;
+    if (p !== '/' && p !== '/index.html') { a.textContent = a.textContent + ' \u2026'; return; }
+    e.preventDefault();
+    a.style.display = 'none';
+    try {
+      var guard = 0;
+      while (guard++ < 8) {
+        var btns = [].slice.call(document.querySelectorAll('button,a,[role=button]')).filter(function (b) {
+          if (b === a || !vis(b)) return false;
+          var t = (b.textContent || '').trim();
+          var lab = (b.getAttribute('aria-label') || '') + ' ' + (b.title || '');
+          var closeTxt = '\u05E1\u05D2\u05D9\u05E8\u05D4';
+          if (!(t === '\u2715' || t === '\u00D7' || t === closeTxt || t.indexOf(closeTxt) === 0 || /close/i.test(lab) || lab.indexOf(closeTxt) >= 0)) return false;
+          var n = b;
+          while (n && n !== document.body) { if (getComputedStyle(n).position === 'fixed') return true; n = n.parentElement; }
+          return false;
+        });
+        if (!btns.length) break;
+        btns[btns.length - 1].click();
+      }
+    } catch (err) {}
+    try {
+      [].slice.call(document.querySelectorAll('body *')).forEach(function (el) {
+        if (el === a) return;
+        var s = getComputedStyle(el);
+        if (s.position === 'fixed' && vis(el)) {
+          var r = el.getBoundingClientRect();
+          if (r.width > innerWidth * 0.7 && r.height > innerHeight * 0.5) el.style.display = 'none';
+        }
+      });
+    } catch (err) {}
+    try {
+      var u = new URL(location.href);
+      u.searchParams.delete('cat');
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    } catch (err) {}
+    document.documentElement.style.overflow = '';
+    if (document.body) document.body.style.overflow = '';
+    window.scrollTo(0, 0);
+  });
+  if (location.pathname !== '/' && location.pathname !== '/index.html') {
+    try {
+      var pf = document.createElement('link');
+      pf.rel = 'prefetch'; pf.href = '/';
+      document.head.appendChild(pf);
+      var sr = document.createElement('script');
+      sr.type = 'speculationrules';
+      sr.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: ['/'], eagerness: 'moderate' }] });
+      document.head.appendChild(sr);
+    } catch (err) {}
+  }
   var st = document.createElement('style');
   st.textContent = '@media print{#delet-home-btn{display:none !important}}';
   (document.head || document.documentElement).appendChild(st);
