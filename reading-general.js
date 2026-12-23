@@ -25,13 +25,13 @@
       .replace('7 קישורים', '').replace('🎮', '📅');
     link.style.textDecoration = 'none';
     var wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px;align-items:stretch';
+    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;width:100%;box-sizing:border-box';
     card.parentNode.insertBefore(wrap, card);
-    card.style.flex = '1 1 260px';
-    link.style.flex = '1 1 260px';
+    card.style.cssText += ';flex:1 1 260px;margin:0;box-sizing:border-box;min-width:0;width:auto';
+    link.style.cssText += ';flex:1 1 260px;margin:0;box-sizing:border-box;min-width:0;width:auto';
     wrap.appendChild(card);
     wrap.appendChild(link);
-    applying = false;
+    [card, link].forEach(function (el) { Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) { n.style.whiteSpace = 'normal'; n.style.minWidth = '0'; }); }); applying = false;
   }
   function start() {
     apply();
