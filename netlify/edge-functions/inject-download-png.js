@@ -120,4 +120,4 @@ export default async (request, context) => {
   return new Response(html, { status: response.status, headers });
 };
 
-export const config = { path: ['/', '/index.html', '/games/*'] };
+export const config = { path: ['/', '/index.html', '/games/*', '/api/game/*'] };
