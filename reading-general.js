@@ -12,7 +12,7 @@
     })[0];
     if (!heading || !card || !card.parentNode) return;
     applying = true;
-    heading.textContent = 'קריאה, כללי';
+    heading.textContent = 'קריאה, כללי'; heading.id = 'reading-general-heading'; heading.style.borderBottom = 'none'; var scope = heading.closest('section') || heading.parentNode; if (scope) { Array.prototype.forEach.call(scope.querySelectorAll('hr,p,div'), function (n) { var t = n.textContent.trim(); if (n.tagName === 'HR' || t.indexOf('לחצי לפתיחת משחקים') === 0) n.style.display = 'none'; }); } var st = document.createElement('style'); st.textContent = '#reading-general-heading::after{display:none!important;border:none!important}'; document.head.appendChild(st);
     var link = document.createElement('a');
     link.id = 'reading-by-days';
     link.href = '/api/game/reading-generator';
@@ -25,13 +25,13 @@
       .replace('7 קישורים', '').replace('🎮', '📅');
     link.style.textDecoration = 'none';
     var wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px;align-items:stretch;width:100%;box-sizing:border-box';
+    wrap.style.cssText = 'display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;width:100%;box-sizing:border-box';
     card.parentNode.insertBefore(wrap, card);
-    card.style.cssText += ';flex:1 1 260px;margin:0;box-sizing:border-box;min-width:0;width:auto';
-    link.style.cssText += ';flex:1 1 260px;margin:0;box-sizing:border-box;min-width:0;width:auto';
+    card.style.cssText += ';flex:1 1 0;padding:12px 8px;margin:0;box-sizing:border-box;min-width:0;width:auto';
+    link.style.cssText += ';flex:1 1 0;padding:12px 8px;margin:0;box-sizing:border-box;min-width:0;width:auto';
     wrap.appendChild(card);
     wrap.appendChild(link);
-    [card, link].forEach(function (el) { Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) { n.style.whiteSpace = 'normal'; n.style.minWidth = '0'; }); }); applying = false;
+    [card, link].forEach(function (el) { Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) { n.style.whiteSpace = 'normal'; n.style.minWidth = '0'; n.style.fontSize = '13px'; n.style.lineHeight = '1.25'; if (/^(\d+ קישורים|קישור \d+)$/.test(n.textContent.trim())) n.style.display = 'none'; }); }); applying = false;
   }
   function start() {
     apply();
