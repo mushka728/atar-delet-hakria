@@ -14,7 +14,7 @@ export default async (request, context) => {
     '<script src="/reading-general.js?v=8" defer></script>' +
     '<script src="/share-file.js?v=4" defer></script>' +
     '<script src="/contact-admin.js?v=7" defer></script>' +
-    '<script src="/share-category.js?v=4" defer></script>';
+    '<script src="/share-category.js?v=5" defer></script>';
   const at = html.lastIndexOf('</body>');
   html = at === -1 ? html + tag : html.slice(0, at) + tag + html.slice(at);
   const headers = new Headers(response.headers);
