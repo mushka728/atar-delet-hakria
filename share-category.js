@@ -5,13 +5,13 @@ if(window.__shareCategoryInstalled)return;window.__shareCategoryInstalled=true;
 var VOWELS=['קמץ ופתח','צירי וסגול','חיריק','חולם','שורוק וקובוץ','שווא','קמץ פתח','צירה סגול','שורוק קובוץ'];
 function norm(s){return (s||'').replace(/[\u200f\u200e]/g,'').replace(/[,،]/g,' ').replace(/\s+/g,' ').trim();}
 function catForHeading(t){
- t=norm(t);
+ t=norm(t).replace(/^[^\u0590-\u05FF]+/,'');
  if(t==='קריאה כללי')return['reading-general','קריאה כללי'];
  if(t==='תנועות וניקוד')return['vowels','תנועות וניקוד'];
  if(t==='אותיות האלף-בית'||t==='אותיות')return['letters','אותיות'];
  if(t==='פעילויות אינטראקטיביות')return['interactive','פעילויות אינטראקטיביות'];
  if(t==='תרגול קריאה לפי ימים')return['generator','תרגול קריאה לפי ימים'];
- var m=t.match(/^אות\s+(\S+)$/);if(m)return['letter-'+m[1],'אות '+m[1]];
+ var m=t.match(/^ה?אות\s+(\S+)$/);if(m)return['letter-'+m[1],'אות '+m[1]];
  for(var i=0;i<VOWELS.length;i++){if(t===VOWELS[i])return['vowel-'+VOWELS[i],VOWELS[i]];}
  return null;
 }
@@ -47,7 +47,7 @@ function bindBtn(b,label,cat){
 }
 function makeBtn(label,cat){
  var b=document.createElement('button');b.type='button';b.className='share-cat-btn';b.textContent='🔗 שיתוף';
- b.style.cssText='display:inline-flex;align-items:center;align-self:center;gap:4px;margin-inline-start:10px;padding:5px 12px;border:1.5px solid #d8a05a;border-radius:999px;background:#fff8ee;color:#8a5a1e;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;vertical-align:middle;white-space:nowrap';
+ b.style.cssText='display:inline-flex;align-items:center;align-self:center;gap:4px;margin-inline-start:10px;padding:4px 10px;border:1.5px solid #d8a05a;border-radius:999px;background:#fff8ee;color:#8a5a1e;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;vertical-align:middle;white-space:nowrap';
  bindBtn(b,label,cat);return b;
 }
 function addAfter(el,label,cat){
@@ -57,16 +57,10 @@ function addAfter(el,label,cat){
  el.dataset.shareCatAdded=cat;
  el.insertAdjacentElement('afterend',makeBtn(label,cat));
 }
-function scan(){
- var heads=document.querySelectorAll('h1,h2,h3,h4');
- heads.forEach(function(h){var c=catForHeading(h.textContent);if(c)addAfter(h,c[1],c[0]);});
- document.querySelectorAll('button,a').forEach(function(el){
-  if(el.classList.contains('share-cat-btn'))return;
-  var t=norm(el.textContent);
-  if(t.indexOf('פעילויות אינטראקטיביות')!==-1&&t.length<140)addAfter(el,'פעילויות אינטראקטיביות','interactive');
-  else if((el.getAttribute&&((el.getAttribute('href')||'').indexOf('reading-generator')!==-1))||t.indexOf('תרגול קריאה לפי ימים')!==-1)addAfter(el,'תרגול קריאה לפי ימים','generator');
- });
-}
+/* שיתוף רק בתוך הקטגוריה: כותרת פנימית (h3) או כותרת בתוך חלון צף; לא ליד כותרות דף הבית */ function insideCategory(h){if(h.tagName==='H3')return true;if(h.tagName!=='H2')return false;var el=h.parentElement;while(el){try{if(getComputedStyle(el).position==='fixed')return true;}catch(e){}el=el.parentElement;}return false;} function scan(){document.querySelectorAll('.share-cat-btn').forEach(function(b){var p=b.previousElementSibling;if(!p||!insideCategory(p))b.remove();});
+ var heads=document.querySelectorAll('h2,h3');
+ heads.forEach(function(h){if(!insideCategory(h))return;var c=catForHeading(h.textContent);if(c)addAfter(h,c[1],c[0]);});
+                                                                                                                                                                                                                                                                                                                                                   }
 function visible(el){return !!(el&&el.getClientRects&&el.getClientRects().length);}
 function loginShowing(){
  var els=document.querySelectorAll('h1,h2,h3,div,p');
@@ -74,7 +68,7 @@ function loginShowing(){
  return false;
 }
 function findHeading(cat){
- var heads=document.querySelectorAll('h1,h2,h3,h4');
+ var heads=document.querySelectorAll('h2,h3');
  for(var i=0;i<heads.length;i++){var c=catForHeading(heads[i].textContent);if(c&&c[0]===cat&&visible(heads[i]))return heads[i];}
  return null;
 }
