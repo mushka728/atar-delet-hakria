@@ -8,7 +8,7 @@
   if (window.__pyramidStoriesInstalled) return;
   window.__pyramidStoriesInstalled = true;
 
-  var NOTICE = 'בבקשה לעבור על התוכן לפני שמביאים לתלמיד.';
+  var NOTICE = 'יש לעבור על התוצר לפני החלוקה לתלמידים.';
   var overlay = null;
   var cachedFiles = null;
 
@@ -71,7 +71,7 @@
         'padding:20px 14px;text-align:center;color:#2d2a26;box-sizing:border-box;cursor:pointer;font-family:inherit">' +
           '<div style="font-size:34px;line-height:1">📖</div>' +
           '<div style="font-size:19px;font-weight:800;margin-top:8px">סיפורי פירמידה</div>' +
-          '<div style="font-size:14px;color:#7a6a55;margin-top:4px">100 סיפורים לסוף כיתה א׳, כל סיפור ב־3 דפים לפי ימים</div>' +
+          '<div style="font-size:14px;color:#7a6a55;margin-top:4px">100 סיפורים קצרים לתרגול קריאה יומיומי ולשיפור שטף הקריאה, צעד אחר צעד לאורך השבוע — כל סיפור ב־3 דפים לפי ימים.</div>' +
         '</button>' +
       '</div>'
     );
