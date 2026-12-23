@@ -276,7 +276,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
               'Content-Type': 'text/html; charset=utf-8',
               'Cache-Control': 'private, max-age=3600',
               'X-Content-Type-Options': 'nosniff',
-              'Content-Security-Policy': 'sandbox allow-scripts allow-same-origin allow-modals',
+              'Content-Security-Policy': gameFile === 'reading-generator.html' ? 'sandbox allow-scripts allow-same-origin allow-modals allow-downloads' : 'sandbox allow-scripts allow-same-origin allow-modals', ...(gameFile === 'reading-generator.html' ? { 'Permissions-Policy': 'web-share=(self)' } : {}),
             },
           });
         } catch { /* try next candidate */ }
