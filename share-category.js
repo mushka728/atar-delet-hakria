@@ -44,7 +44,7 @@ function share(label,cat){
 function makeBtn(label,cat){
  var b=document.createElement('button');b.type='button';b.className='share-cat-btn';b.textContent='🔗 שיתוף';
  b.setAttribute('aria-label','שיתוף קישור לקטגוריה '+label);b.title='שיתוף קישור לקטגוריה '+label;
- b.style.cssText='display:inline-flex;align-items:center;gap:4px;margin-inline-start:10px;padding:5px 12px;border:1.5px solid #d8a05a;border-radius:999px;background:#fff8ee;color:#8a5a1e;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;vertical-align:middle;white-space:nowrap';
+ b.style.cssText='display:inline-flex;align-items:center;align-self:center;gap:4px;margin-inline-start:10px;padding:5px 12px;border:1.5px solid #d8a05a;border-radius:999px;background:#fff8ee;color:#8a5a1e;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;vertical-align:middle;white-space:nowrap';
  b.onclick=function(e){e.preventDefault();e.stopPropagation();share(label,cat);};
  return b;
 }
@@ -79,7 +79,6 @@ function findClickable(cat){
   var el=els[i];if(el.classList.contains('share-cat-btn')||!visible(el))continue;
   var t=norm(el.textContent),aria=norm(el.getAttribute&&el.getAttribute('aria-label'));
   if(cat==='interactive'&&t.indexOf('פעילויות אינטראקטיביות')!==-1)return el;
-  if(cat==='generator'&&(((el.getAttribute&&el.getAttribute('href'))||'').indexOf('reading-generator')!==-1||t.indexOf('תרגול קריאה לפי ימים')!==-1))return el;
   if(cat.indexOf('letter-')===0){var L=cat.slice(7);if(aria==='האות '+L||t===L||t.indexOf(L+' ')===0)return el;}
   if(cat.indexOf('vowel-')===0){var V=cat.slice(6);if(t.indexOf(V)!==-1)return el;}
  }
@@ -91,6 +90,7 @@ function openDeepLink(){
  var iv=setInterval(function(){
   tries++;if(tries>200){clearInterval(iv);return;}
   if(loginShowing())return;
+  if(cat==='generator'){clearInterval(iv);location.href='/api/game/reading-generator';return;}
   if(cat==='letters'||cat==='vowels'||cat==='reading-general'){
    var h=findHeading(cat);if(h){h.scrollIntoView({behavior:'smooth',block:'start'});clearInterval(iv);}return;
   }
