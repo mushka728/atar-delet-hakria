@@ -8,7 +8,7 @@
     var heading = headings.filter(function (h) { return h.textContent.trim() === OLD; })[0];
     var buttons = Array.prototype.slice.call(document.querySelectorAll('button'));
     var card = buttons.filter(function (b) {
-      return b.textContent.indexOf(OLD) !== -1 && b.textContent.indexOf('משחקי קריאה') !== -1;
+      return b.textContent.indexOf(OLD) !== -1 && b.textContent.indexOf('קישורים לפעילויות') !== -1;
     })[0];
     if (!heading || !card || !card.parentNode) return;
     applying = true;
@@ -21,8 +21,8 @@
     link.className = card.className;
     link.innerHTML = card.innerHTML
       .replace(OLD, 'תרגול קריאה לפי ימים')
-      .replace('משחקי קריאה לתרגול בבית או בכיתה', 'מחולל דף תרגול שבועי להדפסה')
-      .replace('🎮', '📅');
+      .replace('קישורים לפעילויות ולמשחקים', 'מחולל דף תרגול שבועי להדפסה')
+      .replace('7 קישורים', '').replace('🎮', '📅');
     link.style.textDecoration = 'none';
     var wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:16px;align-items:stretch';
