@@ -148,7 +148,7 @@ const HOME_BUTTON = `<script>
 })();
 <\/script>`;
 
-export default async (request, context) => {
+export default async (request, context) => {   const _p = new URL(request.url).pathname;   const _games = {'/games/assessment.html':'/api/game/assessment','/games/alef.html':'/api/game/alef','/games/reading-generator.html':'/api/game/reading-generator'};   if (_games[_p]) return Response.redirect(new URL(_games[_p], request.url), 302);
   const response = await context.next();
   const type = response.headers.get('content-type') || '';
   if (!type.includes('text/html')) return response;
@@ -159,7 +159,7 @@ export default async (request, context) => {
   const pathname = new URL(request.url).pathname;
   const isHome = pathname === '/' || pathname === '/index.html';
   const tag = isHome
-    ? '<script src="/download-png.js?v=4" defer></script>' +
+    ? '<script src="/visibility.js?v=1" defer></script><script src="/download-png.js?v=4" defer></script>' +
       '<script src="/reading-general.js?v=9" defer></script>' +
       '<script src="/share-file.js?v=4" defer></script>' +
       '<script src="/contact-admin.js?v=7" defer></script>' +
