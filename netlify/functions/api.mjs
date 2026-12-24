@@ -15,7 +15,7 @@ import { readFile } from 'node:fs/promises';
 const STORE_NAME = 'delet-hakria';
 const INDEX_KEY = 'index.json';
 const LOGO_KEY = 'logo.json';
-const LINKS_KEY = 'links.json';
+const LINKS_KEY = 'links.json'; const VIS_KEY='visibility.json'; const VIS_DEFAULTS={'cat:assessments':true,'cat-title:מבדקים':true,'file:builtin-assessment':true}; let VIS_CACHE=Object.assign({},VIS_DEFAULTS); async function getVisibility(){try{const v=await store().get(VIS_KEY,{type:'json'});VIS_CACHE=Object.assign({},VIS_DEFAULTS,v||{});}catch{VIS_CACHE=Object.assign({},VIS_DEFAULTS);}return VIS_CACHE;} function fileHidden(f,vis){if(!f)return false;if(vis['file:'+f.id]||vis['file-title:'+(f.title||'')])return true;const cats=[];const cmap={interactive:'פעילויות אינטראקטיביות','reading-general':'קריאה, כללי',pyramid:'פירמידת הקריאה',assessments:'מבדקים',generator:'תרגול קריאה לפי ימים','reading-generator':'תרגול קריאה לפי ימים'};if(f.categoryId&&cmap[f.categoryId])cats.push(cmap[f.categoryId]);if(f.categoryId==='interactive'||f.categoryId==='assessments'||f.categoryId==='generator')cats.push('קריאה, כללי');if(f.categoryId==='assessments')cats.push('מבדקים');if(f.vowelId){cats.push('לפי תנועות');cats.push('קריאה לפי תנועות');cats.push(String(f.vowelId));}if(f.letterChar){cats.push('לפי אותיות');cats.push('קריאה לפי אותיות');cats.push(String(f.letterChar));cats.push('אות '+f.letterChar);}return cats.some(c=>vis['cat-title:'+c]||vis['cat:'+c]);}
 const STATS_PREFIX = 'stats-events/';const LINK_CLICKS_PREFIX = 'stats-link-clicks/';
 const ACCESS_COOKIE = 'dh_access';
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
@@ -260,9 +260,9 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
     }
 
     // ---------- Protected interactive games ----------
-    if ((path === '/api/game/alef' || path === '/api/game/reading-generator') && method === 'GET') {
+    if ((path === '/api/game/alef' || path === '/api/game/reading-generator' || path === '/api/game/assessment') && method === 'GET') { const _vis = await getVisibility(); if (!isAdmin(req)) { if (path.endsWith('assessment') && (_vis['cat:assessments'] || _vis['cat-title:מבדקים'] || _vis['file:builtin-assessment'] || _vis['cat-title:קריאה, כללי'])) return error('לא נמצא.', 404); if (path.endsWith('alef') && (_vis['cat-title:פעילויות אינטראקטיביות'] || _vis['cat-title:קריאה, כללי'] || _vis['file-title:משחק האות א'])) return error('לא נמצא.', 404); if (path.endsWith('reading-generator') && (_vis['cat-title:תרגול קריאה לפי ימים'] || _vis['cat-title:קריאה, כללי'] || _vis['file-title:תרגול קריאה לפי ימים'])) return error('לא נמצא.', 404); }
       if (!(await hasAccess(req))) return locked();
-      const gameFile = path.endsWith('reading-generator') ? 'reading-generator.html' : 'alef.html'; const candidates = [
+      const gameFile = path.endsWith('assessment') ? 'assessment.html' : path.endsWith('reading-generator') ? 'reading-generator.html' : 'alef.html'; const candidates = [
         `${process.cwd()}/games/${gameFile}`,
         `/var/task/games/${gameFile}`,
         new URL(`../../games/${gameFile}`, import.meta.url).pathname,
@@ -276,7 +276,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
               'Content-Type': 'text/html; charset=utf-8',
               'Cache-Control': 'private, max-age=3600',
               'X-Content-Type-Options': 'nosniff',
-              'Content-Security-Policy': gameFile === 'reading-generator.html' ? 'sandbox allow-scripts allow-same-origin allow-modals allow-downloads' : 'sandbox allow-scripts allow-same-origin allow-modals', ...(gameFile === 'reading-generator.html' ? { 'Permissions-Policy': 'web-share=(self)' } : {}),
+              'Content-Security-Policy': gameFile !== 'alef.html' ? 'sandbox allow-scripts allow-same-origin allow-modals allow-downloads' : 'sandbox allow-scripts allow-same-origin allow-modals', ...(gameFile !== 'alef.html' ? { 'Permissions-Policy': 'web-share=(self)' } : {}),
             },
           });
         } catch { /* try next candidate */ }
@@ -284,12 +284,12 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
       return error('המשחק לא נמצא.', 404);
     }
 
-    // ---------- Reads (valid access link or admin) ----------
-    if (path === '/api/files' && method === 'GET') {
+    if (path === '/api/visibility' && method === 'GET') { if (!(await hasAccess(req))) return locked(); return json({ admin: isAdmin(req), hidden: await getVisibility() }); } if (path === '/api/visibility' && method === 'POST') { if (!isAdmin(req)) return error('נדרשת כניסת מנהלת.', 401); const body = await req.json().catch(() => null); const key = body && typeof body.key === 'string' ? body.key.slice(0, 200) : ''; if (!key || !/^(cat:|cat-title:|file:|file-title:)/.test(key)) return error('מפתח לא תקין.', 400); const vis = await getVisibility(); vis[key] = !!body.hidden; if (key === 'cat:assessments') vis['cat-title:מבדקים'] = !!body.hidden; if (key === 'cat-title:מבדקים') vis['cat:assessments'] = !!body.hidden; await store().setJSON(VIS_KEY, vis); VIS_CACHE = vis; return json({ admin: true, hidden: vis }); } // ---------- Reads (valid access link or admin) ----------
+    if (path === '/api/files' && method === 'GET') { await getVisibility();
       if (!(await hasAccess(req))) return locked();
       const index = await readIndex();
       return json({
-        files: index.files.map(publicRecord),
+        files: index.files.filter((f) => isAdmin(req) || !fileHidden(f, VIS_CACHE)).map(publicRecord),
         deletedBuiltinIds: index.deletedBuiltinIds,
       });
     }
@@ -301,7 +301,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
       if (!id) return error('קובץ לא נמצא.', 404);
       const index = await readIndex();
       const record = index.files.find((f) => f.id === id);
-      if (!record || !record.fileKey) return error('קובץ לא נמצא.', 404);
+      if (!record || !record.fileKey) return error('קובץ לא נמצא.', 404); if (!isAdmin(req) && fileHidden(record, await getVisibility())) return error('קובץ לא נמצא.', 404);
       const blob = await store().get(record.fileKey, { type: 'arrayBuffer' });
       if (!blob) return error('קובץ לא נמצא.', 404);
       const head = new Uint8Array(blob.slice(0, 16)); const ascii = (a, b) => String.fromCharCode(...head.slice(a, b)); let realType = null, realExt = null; if (head[0] === 0x89 && head[1] === 0x50) { realType = 'image/png'; realExt = '.png'; } else if (head[0] === 0xff && head[1] === 0xd8) { realType = 'image/jpeg'; realExt = '.jpg'; } else if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') { realType = 'image/webp'; realExt = '.webp'; } else if (ascii(0, 3) === 'GIF') { realType = 'image/gif'; realExt = '.gif'; } else if (ascii(0, 4) === '%PDF') { realType = 'application/pdf'; realExt = '.pdf'; } const baseName = (record.fileName || 'file').replace(/\.[a-z0-9]+$/i, ''); const fileName = encodeURIComponent(realExt ? baseName + realExt : (record.fileName || 'file'));
