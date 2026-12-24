@@ -274,7 +274,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
             status: 200,
             headers: {
               'Content-Type': 'text/html; charset=utf-8',
-              'Cache-Control': 'private, max-age=3600',
+              'Cache-Control': 'no-store',
               'X-Content-Type-Options': 'nosniff',
               'Content-Security-Policy': gameFile !== 'alef.html' ? 'sandbox allow-scripts allow-same-origin allow-modals allow-downloads' : 'sandbox allow-scripts allow-same-origin allow-modals', ...(gameFile !== 'alef.html' ? { 'Permissions-Policy': 'web-share=(self)' } : {}),
             },
