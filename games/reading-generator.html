@@ -1012,7 +1012,7 @@ var fbPick=pickSmart(fb,groups,35,level,new Set(prevMemory.words),wordDifficulty
 if(fbPick.completed<wordPick.completed){wordPick=fbPick;wordPoolUsed=fb;notes.push('לא נמצאו מספיק מילים באותיות שנבחרו ובאורך שנבחר, ולכן נוספו מילים נוספות באותו אורך.');}
 }
 if(wordPick.completed>0)notes.push('לא נמצאו מספיק מילים בתנועות שנבחרו, ולכן '+wordPick.completed+' מילים הושלמו מהמאגר הכללי.');
-var allSents=[...new Set([...SENT[2],...extra.sentences.map(function(x){return x.text;})])];
+var allSents=[...new Set([...SENT.flat(),...extra.sents.map(function(x){return x.text;})])];
 var gated=allSents.filter(function(s){return finOK2(s,selF);});
 if(gated.length<7)gated=allSents.slice();
 var fitS=gated.filter(function(s){return textFitsVowels(s,groups);});
@@ -1028,7 +1028,7 @@ var cons=take(consPool,35);
 var syllables=buildSyllables(letters,vowels,28);
 var startDay=parseInt(document.getElementById('startDay').value,10);
 var orderedDays=DAYS.slice(startDay).concat(DAYS.slice(0,startDay));
-currentSheet={layout:layout,pageCount:pageCount(),level:level,colorMode:colorMode,groups:groups,letters:letters,vowels:vowels,wordPool:wordPoolUsed,allSents:seg,avoidWords:prevMemory.words,avoidSents:prevMemory.sents,consPool:consPool,days:orderedDays.map(function(day,di){return {day:day,syll:syllables.slice(di*4,di*4+4),words:wordPick.items.slice(di*5,di*5+5),cons:cons.slice(di*5,di*5+5).map(function(c){return c.endsWith('|')?c.slice(0,-1):(DISP[c]||c);}),sentence:sents[di]};})};
+currentSheet={layout:layout,pageCount:pageCount(),level:level,colorMode:colorMode,groups:groups,letters:letters,vowels:vowels,wordPool:wordPoolUsed,allSents:seg,avoidWords:prevMemory.words,avoidSents:prevMemory.sents,consPool:consPool,days:orderedDays.map(function(day,di){return {day:day,colors:COLORS[di],syll:syllables.slice(di*4,di*4+4),words:wordPick.items.slice(di*5,di*5+5),cons:cons.slice(di*5,di*5+5).map(function(c){return c.endsWith('|')?c.slice(0,-1):(DISP[c]||c);}),sentence:sents[di]};})};
 renderSheet();
 saveCurrentMemory(currentSheet);
 document.getElementById('note').textContent=notes.join(' ');
