@@ -377,7 +377,7 @@ function generate(){
  currentSheet={layout,pageCount:pageCount(),level,colorMode,groups,letters,vowels,wordPool,allSents,
   avoidWords:prevMemory.words,avoidSents:prevMemory.sents,consPool,
   days:orderedDays.map((day,di)=>({
-  day,colors:COLORS[di+(sheet.dayOffset||0)],
+  day,colors:COLORS[di],
   syll:syllables.slice(di*4,di*4+4),
   words:words.slice(di*5,di*5+5),
   cons:cons.slice(di*5,di*5+5).map(c=>c.endsWith('|')?c[0]:(DISP[c]||c)),
