@@ -1046,3 +1046,20 @@ generate();
 }catch(e){console.error(e);}
 })();
 </script>
+
+<script>
+(function(){
+var FIN3=['ך','ם','ן','ף','ץ'];
+function parse3(str){var out=[];for(var i=0;i<str.length;i++){var ch=str[i];if(ch==='ש'&&(str[i+1]==='\u05c2'||str[i+1]==='\u05c1')){out.push('ש'+str[i+1]);i++;continue;}if((LETTERS.indexOf(ch)>=0||FIN3.indexOf(ch)>=0)&&out.indexOf(ch)<0)out.push(ch);}return out;}
+function match3(b,typed){var v=b.value.replace('|','');var plain=v.replace(/[\u0591-\u05c7]/g,'');if(typed.indexOf(v)>=0)return true;if(typed.indexOf(plain)>=0&&typed.indexOf('ש\u05c2')<0&&typed.indexOf('ש\u05c1')<0)return true;return false;}
+document.addEventListener('input',function(e){
+var t=e.target;
+if(!t||!t.placeholder||t.placeholder.indexOf('חוץ מ')<0)return;
+e.stopPropagation();
+var str=t.value.trim();
+var boxes=lettersBox.querySelectorAll('input[type="checkbox"]');
+if(str.indexOf('חוץ')===0){var ex=parse3(str.replace(/^חוץ\s*מ\s*:?/,''));boxes.forEach(function(b){b.checked=!match3(b,ex);});}
+else{var typed=parse3(str);boxes.forEach(function(b){b.checked=typed.length?match3(b,typed):true;});}
+},true);
+})();
+</script>
