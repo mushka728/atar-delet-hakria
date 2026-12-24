@@ -159,7 +159,7 @@ export default async (request, context) => {   const _p = new URL(request.url).p
   const pathname = new URL(request.url).pathname;
   const isHome = pathname === '/' || pathname === '/index.html';
   const tag = isHome
-    ? '<script src="/visibility.js?v=3" defer></script><script src="/personal.js?v=3" defer></script><script src="/download-png.js?v=4" defer></script>' +
+    ? '<script src="/visibility.js?v=4" defer></script><script src="/personal.js?v=4" defer></script><script src="/download-png.js?v=4" defer></script>' +
       '<script src="/reading-general.js?v=9" defer></script>' +
       '<script src="/share-file.js?v=4" defer></script>' +
       '<script src="/contact-admin.js?v=7" defer></script>' +
