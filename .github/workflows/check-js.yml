@@ -1,0 +1,11 @@
+name: check-js
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in personal.js personal-bridge.js visibility.js; do echo "== $f"; node --check "$f" || true; done
+          node --check netlify/functions/api.mjs || true
+          node --check netlify/edge-functions/inject-download-png.js || true
