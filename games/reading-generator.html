@@ -529,7 +529,7 @@ function pptxShape(id,name,x,y,w,h,fill,line,text,opts){
 function pptxPic(id,x,y,w,h){
  return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="לוגו דלת הקריאה"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${Math.round(x*MM)}" y="${Math.round(y*MM)}"/><a:ext cx="${Math.round(w*MM)}" cy="${Math.round(h*MM)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
 }
-function pptxSlideXml(sheet,dayIndexes,slideNum){
+function pptxFont(two,n,letters){return n===1?(two?2400:1500):(two?(letters>8?2000:2300):(letters>8?1100:1300))}function pptxSlideXml(sheet,dayIndexes,slideNum){
  const bw=sheet.colorMode==='bw';
  let id=2;const shapes=[];
  const add=(name,x,y,w,h,fill,line,text,opts)=>{shapes.push(pptxShape(id++,name,x,y,w,h,fill,line,text,opts));};
@@ -540,8 +540,6 @@ function pptxSlideXml(sheet,dayIndexes,slideNum){
   add('כותרת',20,7,170,13,null,null,'דף תרגול קריאה שבועי',{size:2800,bold:true,color:bw?'#111111':'#261E35'});
   add('שם',118,21,80,8,null,null,'שם: __________',{size:1600,align:'r',color:bw?'#111111':'#261E35'});
   add('שבוע',12,21,80,8,null,null,'שבוע: __________',{size:1600,align:'r',color:bw?'#111111':'#261E35'});
- );
- }
  const two=sheet.pageCount===2;const startY=two?32:33;
  const dayH=two?61:35.2,rowH=two?15:8.6,headH=two?10.5:7.2;
  dayIndexes.forEach((di,idx)=>{
