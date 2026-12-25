@@ -42,9 +42,9 @@
   }
   function apply() {
     if (applying) return;
-    if (document.getElementById('reading-by-days')) { adjust(); return; }
+    var existing=document.getElementById('reading-by-days');var existingWrap=document.getElementById('reading-general-wrap');if(existing&&existingWrap&&existingWrap.contains(existing)&&existingWrap.children.length>=3){adjust();return;}if(existing)existing.remove();if(existingWrap)existingWrap.remove();
     var headings = Array.prototype.slice.call(document.querySelectorAll('h1,h2,h3'));
-    var heading = headings.filter(function (h) { return h.textContent.trim() === OLD; })[0];
+    var heading = headings.filter(function (h) { var t=h.textContent.trim();return t===OLD||t==='קריאה, כללי'; })[0];
     var buttons = Array.prototype.slice.call(document.querySelectorAll('button'));
     var card = buttons.filter(function (b) {
       return b.textContent.indexOf(OLD) !== -1 && b.textContent.indexOf('קישורים לפעילויות') !== -1;
@@ -85,7 +85,7 @@
   function start() {
     apply();
     new MutationObserver(function () { apply(); }).observe(document.documentElement, { childList: true, subtree: true });
-    setInterval(adjust, 1000);
+    setInterval(apply, 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
