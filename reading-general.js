@@ -12,7 +12,7 @@ s.textContent=
 '.rg-desc{font-weight:600!important;font-size:clamp(11px,3.3vw,15px)!important;line-height:1.25!important;display:block;font-family:inherit!important;opacity:.85}'+
 '.rg-badge{font-weight:700!important;font-size:12px!important;background:rgba(255,255,255,.65);border-radius:999px;padding:2px 10px;display:inline-block;font-family:inherit!important}'+
 '.rg-container .rg-eye{position:absolute!important;top:6px;inset-inline-end:6px;z-index:5;width:auto!important;height:auto!important;flex:none!important}'+
-'@media(max-width:640px){.rg-container{gap:8px!important}.rg-icon{font-size:28px}}';
+'@media(max-width:640px){.rg-container{gap:8px!important}.rg-icon{font-size:24px}.rg-desc{display:none!important}.rg-title{font-size:15px!important}.rg-badge{font-size:11px!important}}';
 document.head.appendChild(s);}
 function rebuild(el,icon,title,desc,badge){
 if(!el||el.querySelector('.rg-title'))return;
