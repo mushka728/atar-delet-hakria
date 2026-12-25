@@ -9,7 +9,7 @@
 // category link (?cat=...) can always reach the home page in one click.
 // On pages under /games/ (including the worksheet generator) only the home
 // button is injected; the other helpers stay home-page only.
-const HOME_BUTTON = `<script>if(location.pathname.indexOf('/api/game/')===0){var _s=document.createElement('script');_s.src='/personal-bridge.js?v=1';_s.defer=true;document.head.appendChild(_s);}</script><script>
+const HOME_BUTTON = `<script>if(location.pathname.indexOf('/api/game/')===0){var _s=document.createElement('script');_s.src='/personal-bridge.js?v=2';_s.defer=true;document.head.appendChild(_s);}</script><script>
 (function () {
   if (window.__deletHomeBtn) return;
   window.__deletHomeBtn = 1;
@@ -160,7 +160,7 @@ export default async (request, context) => {   const _p = new URL(request.url).p
   const isHome = pathname === '/' || pathname === '/index.html';
   const tag = isHome
     ? '<script src="/visibility.js?v=4" defer></script><script src="/personal.js?v=5" defer></script><script src="/download-png.js?v=4" defer></script>' +
-      '<script src="/reading-general.js?v=9" defer></script>' +
+      '<script src="/reading-general.js?v=10" defer></script>' +
       '<script src="/share-file.js?v=4" defer></script>' +
       '<script src="/contact-admin.js?v=7" defer></script>' +
       '<script src="/share-category.js?v=6" defer></script>' + '<script src="/pyramid-stories.js?v=3" defer></script>' +
