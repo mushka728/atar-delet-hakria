@@ -50,7 +50,7 @@
       return b.textContent.indexOf(OLD) !== -1 && b.textContent.indexOf('קישורים לפעילויות') !== -1;
     })[0];
     if (!heading || !card || !card.parentElement || !card.parentElement.parentElement) return;
-    applying = true;
+    applying = true; setTimeout(function(){applying=false;},50);
     injectStyle();
     heading.textContent = 'קריאה, כללי';
     heading.id = 'reading-general-heading';
@@ -82,7 +82,7 @@
     adjust();
     applying = false;
   }
-  function start() {
+  function start() { applying=false;
     apply();
     new MutationObserver(function () { apply(); }).observe(document.documentElement, { childList: true, subtree: true });
     setInterval(apply, 1000);
