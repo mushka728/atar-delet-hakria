@@ -24,7 +24,7 @@ var bs=[].slice.call(document.querySelectorAll('button'));
 var card=bs.filter(function(b){return b.textContent.indexOf(OLD)!==-1&&b.textContent.indexOf('קישורים לפעילויות')!==-1;})[0];
 if(!heading||!card||!card.parentElement||!card.parentElement.parentElement)return;
 if(heading.textContent.trim()===OLD)heading.textContent='קריאה, כללי';
-var container=card.parentElement.parentElement;
+var tests0=testsCard();var el=card;while(el.parentElement&&!(tests0&&el.parentElement.contains(tests0)&&el.parentElement.children.length<=5)&&el.parentElement!==document.body)el=el.parentElement;var container=el.parentElement||card.parentElement.parentElement;
 container.classList.add('rg-container');
 [].slice.call(container.querySelectorAll('button')).forEach(function(b){if((b.textContent||'').indexOf('באתר הכללי')!==-1)b.classList.add('rg-eye');});
 if(!document.getElementById('reading-by-days')){
@@ -32,7 +32,7 @@ var link=document.createElement('a');
 link.id='reading-by-days';link.href='/api/game/reading-generator';link.target='_blank';link.rel='noopener';link.className=card.className;
 link.innerHTML=card.innerHTML.replace(OLD,'תרגול קריאה לפי ימים').replace('קישורים לפעילויות ולמשחקים','מחולל דף תרגול שבועי להדפסה').replace('7 קישורים','').replace('🎮','📅');
 var tests=testsCard();
-var testsItem=tests&&tests.parentElement&&tests.parentElement.parentElement===container?tests.parentElement:null;
+var testsItem=tests?[].slice.call(container.children).filter(function(c){return c.contains(tests);})[0]:null;
 if(testsItem)container.insertBefore(link,testsItem);else container.appendChild(link);}
 var visible=[].slice.call(container.children).filter(function(el){return getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden';}).length;
 if(visible>0)container.style.setProperty('grid-template-columns','repeat('+visible+',minmax(0,1fr))','important');}
