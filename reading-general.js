@@ -15,7 +15,7 @@ s.textContent=
 '@media(max-width:640px){.rg-container{gap:8px!important}.rg-icon{font-size:28px}}';
 document.head.appendChild(s);}
 function rebuild(el,icon,title,desc,badge){
-if(!el||el.dataset.rgDone===title)return;
+if(!el||el.querySelector('.rg-title'))return;
 el.dataset.rgDone=title;
 el.innerHTML='<span class="rg-icon">'+icon+'</span><strong class="rg-title">'+title+'</strong><small class="rg-desc">'+desc+'</small>'+(badge?'<span class="rg-badge">'+badge+'</span>':'');}
 function badgeOf(el){var m=(el.textContent||'').match(/\d+\s*קישור[^\d]*/);return m?m[0].trim():'';}
