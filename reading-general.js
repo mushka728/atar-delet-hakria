@@ -9,7 +9,7 @@
       '#reading-general-wrap{display:grid;gap:12px;width:100%;max-width:780px;margin:0 auto;box-sizing:border-box;grid-column:1/-1}' +
       '#reading-general-wrap>*{position:relative!important;width:100%!important;max-width:none!important;min-width:0!important;height:100%!important;min-height:0!important;aspect-ratio:1/1;margin:0!important;box-sizing:border-box!important}' +
       '#reading-general-wrap>*>button:not(.rg-eye),#reading-general-wrap>*>a{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:14px 10px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-family:inherit!important;font-weight:800!important;font-size:clamp(15px,4.6vw,22px)!important;line-height:1.25!important;text-decoration:none!important}' +
-      '#reading-general-wrap *{font-family:inherit!important}' +
+      '#reading-general-wrap{grid-template-columns:repeat(3,minmax(0,1fr))}' + '#reading-general-wrap>*{grid-column:auto!important;grid-row:auto!important}' + '#reading-general-wrap>*>button:not(.rg-eye),#reading-general-wrap>*>a{overflow:hidden!important;gap:6px}' + '#reading-general-wrap>*>button:not(.rg-eye)>*,#reading-general-wrap>*>a>*{position:static!important;max-width:100%!important;min-width:0!important;text-align:center!important;overflow-wrap:break-word;font-family:inherit!important}' + '#reading-general-wrap strong{font-weight:800!important;font-size:clamp(15px,4.6vw,22px)!important;line-height:1.2!important;display:block}' + '#reading-general-wrap small{font-weight:600!important;font-size:clamp(11px,3.3vw,15px)!important;line-height:1.25!important;display:block}' +
       '#reading-general-wrap .rg-eye{position:absolute!important;top:6px;inset-inline-end:6px;z-index:5;width:auto!important;height:auto!important;aspect-ratio:auto!important}' +
       '@media(max-width:640px){#reading-general-wrap{gap:8px}#reading-general-wrap>*>button:not(.rg-eye),#reading-general-wrap>*>a{padding:10px 6px!important}}';
     document.head.appendChild(s);
@@ -38,7 +38,7 @@
     var visible = Array.prototype.slice.call(wrap.children).filter(function (el) {
       return !el.classList.contains('rg-eye') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
     }).length;
-    if (visible > 0) wrap.style.gridTemplateColumns = 'repeat(' + visible + ',minmax(0,1fr))';
+    if (visible > 0) wrap.style.setProperty('grid-template-columns','repeat(' + visible + ',minmax(0,1fr))','important');
   }
   function apply() {
     if (applying) return;
