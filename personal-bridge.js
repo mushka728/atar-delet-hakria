@@ -33,7 +33,7 @@ new MutationObserver(function(){clearTimeout(obsTimer);obsTimer=setTimeout(funct
 // הכובע הגדול (מנהלת בלבד): דוח יומי / דוח מבדק מלא נשמר אוטומטית בתיקיית התלמיד באזור האישי רק אם השם הפרטי שהוקלד זהה בדיוק לשם תיקייה קיימת. לא נוצרת תיקייה חדשה.
 (function(){
 var input=document.getElementById('childName'),box=document.getElementById('reportBox'),scr=document.getElementById('scr-report');
-if(!input||!box)return;
+if(location.pathname.indexOf('big-hat')===-1)return;if(!input||!box)return;
 var wasVisible=false,done={};
 function pad(n){return String(n).padStart(2,'0');}
 function parts(){try{var p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});if(p.hour==='24')p.hour='00';return p;}catch(e){var d=new Date();return{year:d.getFullYear(),month:pad(d.getMonth()+1),day:pad(d.getDate()),hour:pad(d.getHours()),minute:pad(d.getMinutes())};}}
