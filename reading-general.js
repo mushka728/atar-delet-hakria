@@ -24,7 +24,7 @@ var bs=[].slice.call(document.querySelectorAll('button'));
 var card=bs.filter(function(b){return b.textContent.indexOf(OLD)!==-1&&b.textContent.indexOf('קישורים לפעילויות')!==-1;})[0];
 if(!heading||!card||!card.parentElement||!card.parentElement.parentElement)return;
 if(heading.textContent.trim()===OLD)heading.textContent='קריאה, כללי';
-var tests0=testsCard();var el=card;while(el.parentElement&&!(tests0&&el.parentElement.contains(tests0)&&el.parentElement.children.length<=5)&&el.parentElement!==document.body)el=el.parentElement;var container=el.parentElement||card.parentElement.parentElement;
+var region=heading;while(region.parentElement&&!region.contains(card))region=region.parentElement;var container=[].slice.call(region.children).filter(function(c){return c.contains(card)&&!c.contains(heading);})[0]||card.parentElement.parentElement;
 container.classList.add('rg-container');
 [].slice.call(container.querySelectorAll('button')).forEach(function(b){if((b.textContent||'').indexOf('באתר הכללי')!==-1)b.classList.add('rg-eye');});
 if(!document.getElementById('reading-by-days')){
