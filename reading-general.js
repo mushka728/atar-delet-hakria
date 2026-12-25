@@ -1,9 +1,38 @@
 (function () {
   var OLD = 'פעילויות אינטראקטיביות';
   var applying = false;
+  function injectStyle() {
+    if (document.getElementById('reading-general-style')) return;
+    var s = document.createElement('style');
+    s.id = 'reading-general-style';
+    s.textContent =
+      '#reading-general-wrap{display:grid;gap:12px;width:100%;max-width:780px;margin:0 auto;box-sizing:border-box;grid-column:1/-1}' +
+      '#reading-general-wrap>*{width:100%!important;max-width:none!important;min-width:0!important;height:100%!important;min-height:0!important;aspect-ratio:1/1;margin:0!important;padding:14px 10px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;font-family:inherit!important;font-weight:800!important;font-size:clamp(15px,4.6vw,22px)!important;line-height:1.25!important;text-decoration:none!important}' +
+      '#reading-general-wrap>*>*{font-family:inherit!important;text-align:center!important;max-width:100%}' +
+      '#reading-general-wrap>*>*:first-child{font-weight:800!important}' +
+      '@media(max-width:640px){#reading-general-wrap{gap:8px}#reading-general-wrap>*{padding:10px 6px!important}}';
+    document.head.appendChild(s);
+  }
+  function findTestsCard() {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('button,a'));
+    return buttons.filter(function (b) {
+      var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      return t.indexOf('מבדקים') !== -1 && t.length < 90 && b.id !== 'reading-by-days';
+    })[0];
+  }
+  function adjust() {
+    var wrap = document.getElementById('reading-general-wrap');
+    if (!wrap) return;
+    var tests = findTestsCard();
+    if (tests && tests.parentNode !== wrap) wrap.appendChild(tests);
+    var visible = Array.prototype.slice.call(wrap.children).filter(function (el) {
+      return getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden';
+    }).length;
+    if (visible > 0) wrap.style.gridTemplateColumns = 'repeat(' + visible + ',minmax(0,1fr))';
+  }
   function apply() {
     if (applying) return;
-    if (document.getElementById('reading-by-days')) return;
+    if (document.getElementById('reading-by-days')) { adjust(); return; }
     var headings = Array.prototype.slice.call(document.querySelectorAll('h1,h2,h3'));
     var heading = headings.filter(function (h) { return h.textContent.trim() === OLD; })[0];
     var buttons = Array.prototype.slice.call(document.querySelectorAll('button'));
@@ -12,7 +41,9 @@
     })[0];
     if (!heading || !card || !card.parentNode) return;
     applying = true;
-    heading.textContent = 'קריאה, כללי'; heading.id = 'reading-general-heading'; heading.style.borderBottom = 'none'; var scope = heading.closest('section') || heading.parentNode; if (scope) { Array.prototype.forEach.call(scope.querySelectorAll('hr,p,div'), function (n) { var t = n.textContent.trim(); if (n.tagName === 'HR' || t.indexOf('לחצי לפתיחת משחקים') === 0) n.style.display = 'none'; }); } var st = document.createElement('style'); st.textContent = '#reading-general-heading::after{display:none!important;border:none!important}'; document.head.appendChild(st);
+    injectStyle();
+    heading.textContent = 'קריאה, כללי';
+    heading.id = 'reading-general-heading';
     var link = document.createElement('a');
     link.id = 'reading-by-days';
     link.href = '/api/game/reading-generator';
@@ -23,26 +54,20 @@
       .replace(OLD, 'תרגול קריאה לפי ימים')
       .replace('קישורים לפעילויות ולמשחקים', 'מחולל דף תרגול שבועי להדפסה')
       .replace('7 קישורים', '').replace('🎮', '📅');
-    link.style.textDecoration = 'none';
     var wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch;width:100%;box-sizing:border-box';
+    wrap.id = 'reading-general-wrap';
     card.parentNode.insertBefore(wrap, card);
-    card.style.cssText += ';flex:1 1 0;padding:12px 8px;margin:0;box-sizing:border-box;min-width:0;width:auto';
-    link.style.cssText += ';flex:1 1 0;padding:12px 8px;margin:0;box-sizing:border-box;min-width:0;width:auto';
     wrap.appendChild(card);
-    wrap.appendChild(link); [card, link].forEach(function (el) { Array.prototype.slice.call(el.querySelectorAll('*')).forEach(function (n) { var t = n.textContent.trim(); if (t === 'קישורים לפעילויות ולמשחקים' || t === 'מחולל דף תרגול שבועי להדפסה') n.remove(); }); });
-    [card, link].forEach(function (el) { el.style.flexDirection = 'column'; el.style.alignItems = 'center'; el.style.textAlign = 'center'; el.style.gap = '6px'; Array.prototype.forEach.call(el.querySelectorAll('*'), function (n) { n.style.whiteSpace = 'normal'; n.style.flexDirection = 'column'; if (n.children.length) n.style.display = 'flex'; n.style.alignItems = 'center'; n.style.textAlign = 'center'; n.style.minWidth = '0'; n.style.fontSize = '13px'; n.style.lineHeight = '1.25'; if (/^(\d+ קישורים|קישור \d+)$/.test(n.textContent.trim())) n.style.display = 'none'; n.style.overflow = 'visible'; n.style.webkitLineClamp = 'unset'; n.style.maxHeight = 'none'; n.style.textOverflow = 'clip'; n.style.height = 'auto'; if (n.textContent.trim().length <= 3 && (n.textContent.indexOf('🎮') !== -1 || n.textContent.indexOf('📅') !== -1)) { n.style.width = '44px'; n.style.height = '44px'; n.style.minWidth = '44px'; n.style.fontSize = '20px'; n.style.flex = '0 0 44px'; } }); }); applying = false;
+    wrap.appendChild(link);
+    var tests = findTestsCard();
+    if (tests) wrap.appendChild(tests);
+    adjust();
+    applying = false;
   }
   function start() {
     apply();
-    var tries = 0;
-    var timer = setInterval(function () {
-      apply();
-      if (++tries > 60) clearInterval(timer);
-    }, 500);
-    if (window.MutationObserver && document.body) {
-      new MutationObserver(function () { apply(); }).observe(document.body, { childList: true, subtree: true });
-    }
+    new MutationObserver(function () { apply(); }).observe(document.documentElement, { childList: true, subtree: true });
+    setInterval(adjust, 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
