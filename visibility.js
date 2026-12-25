@@ -51,3 +51,36 @@ function placePersonal(){var btn=document.getElementById('personal-btn')||person
 function refresh(){try{sectionEyes();}catch(e){}try{categoryBars();}catch(e){}try{placePersonal();}catch(e){}}
 setInterval(refresh,600);refresh();
 })();
+
+// vis4 — תיקון מובייל: סרגל גילוי/הסתרת הקטגוריה היה נדחק לתוך שורת כותרת החלון ונגזר מהמסך.
+// מעבירים אותו לשורה מלאה וברורה מתחת לכותרת הקטגוריה, בתוך החלון, בכל קטגוריה (גם מבדקים).
+(function(){
+if(window.__vis4Loaded)return;window.__vis4Loaded=true;
+var st=document.createElement('style');
+st.textContent='div:has(> .vis3-bar){flex-wrap:wrap!important;max-width:100%!important;overflow:visible!important}'
++'.vis3-bar{display:flex!important;flex:1 1 100%!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:5!important;margin:10px 0!important;padding:10px 12px!important}'
++'.vis3-bar>span{flex:1 1 140px!important;font-size:15px!important;line-height:1.4!important}'
++'.vis3-bar>button{flex:1 1 160px!important;min-height:48px!important;font-size:16px!important;font-weight:800!important;padding:10px 16px!important;white-space:normal!important}';
+(document.head||document.documentElement).appendChild(st);
+function fix(){
+ document.querySelectorAll('.vis3-bar').forEach(function(bar){
+  var h=null;
+  document.querySelectorAll('h3').forEach(function(x){if(x.__vis3bar===bar)h=x;});
+  if(!h||!h.isConnected)return;
+  if(h.closest('#vis-assess-modal'))return;
+  var node=h,row=null;
+  for(var i=0;i<6&&node.parentElement;i++){
+   node=node.parentElement;
+   if(node===document.body)break;
+   if(node.querySelectorAll('button').length>=2){row=node;break;}
+  }
+  if(!row||!row.parentElement||row.parentElement===document.body)return;
+  if(row.querySelector('h4,h5')){
+   if(bar.previousElementSibling!==h)h.insertAdjacentElement('afterend',bar);
+  }else if(bar.parentElement!==row.parentElement||bar.previousElementSibling!==row){
+   row.insertAdjacentElement('afterend',bar);
+  }
+ });
+}
+setInterval(fix,400);fix();
+})();
