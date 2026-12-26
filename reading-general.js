@@ -44,6 +44,6 @@ if(!link){link=document.createElement('a');link.id='reading-by-days';link.href='
 var testsItem=tests?[].slice.call(container.children).filter(function(c){return c.contains(tests);})[0]:null;
 if(testsItem)container.insertBefore(link,testsItem);else container.appendChild(link);}
 rebuild(link,'📅','תרגול קריאה לפי ימים','מחולל דף תרגול שבועי להדפסה','');}
-function start(){apply();new MutationObserver(function(){apply();}).observe(document.documentElement,{childList:true,subtree:true});setInterval(apply,1000);}
+function start(){apply();new MutationObserver(function(){apply();}).observe(document.documentElement,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

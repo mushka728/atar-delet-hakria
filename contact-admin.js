@@ -99,7 +99,7 @@
     bar.appendChild(mainBtn);
     const inboxBtn = make('button', 'ca-inbox-btn', '📥 הודעות שהתקבלו');
     inboxBtn.type = 'button';
-    inboxBtn.hidden = true;
+    if (!inboxBtn.hidden) inboxBtn.hidden = true;
     bar.appendChild(inboxBtn);
     document.body.insertBefore(bar, document.body.firstChild);
 
@@ -280,7 +280,7 @@
       try {
         const res = await fetch('/api/messages', { credentials: 'same-origin', cache: 'no-store' });
         if (!res.ok) {
-          inboxBtn.hidden = true;
+          if (!inboxBtn.hidden) inboxBtn.hidden = true;
           if (inboxModal.isOpen()) inboxModal.close();
           return false;
         }
@@ -294,7 +294,7 @@
         }
         return true;
       } catch (_) {
-        inboxBtn.hidden = true;
+        if (!inboxBtn.hidden) inboxBtn.hidden = true;
         return false;
       }
     }

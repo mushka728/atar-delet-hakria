@@ -60,7 +60,7 @@
   css.id = 'sf-style';
   css.textContent = [
     /* 1. שורת מנהלת מקופלת + כפתורים לא דביקים */
-    '.ca-bar{position:static!important;top:auto!important}', '@media (max-width:640px){#admin-header-controls{min-height:92px;align-content:flex-start!important;row-gap:6px!important}#admin-header-controls>*{flex:0 0 auto!important;height:38px!important;max-height:38px!important;box-sizing:border-box!important}.ca-bar{min-height:46px!important;height:46px!important;align-items:center!important}.ca-bar>*{height:38px!important;box-sizing:border-box!important}}',
+    '.ca-bar{position:static!important;top:auto!important}', '@media (max-width:640px){#admin-header-controls{height:100px!important;min-height:100px!important;max-height:100px!important;box-sizing:border-box!important;padding:6px!important;flex-wrap:wrap!important;align-content:flex-start!important;row-gap:6px!important;column-gap:6px!important}#admin-header-controls::after{content:"";flex:0 0 100%;height:0;order:4}.sf-admin-status{order:1!important}.sf-admin-menu-wrap{order:2!important}.sf-admin-logout{order:3!important}#admin-header-controls>#personal-btn{order:5!important}#admin-header-controls>.ap-wrap{order:6!important}#admin-header-controls>*{flex:0 0 auto!important;height:38px!important;max-height:38px!important;box-sizing:border-box!important}.ca-bar{min-height:46px!important;height:46px!important;align-items:center!important}.ca-bar>*{height:38px!important;box-sizing:border-box!important}}',
     '#personal-btn.sf-personal-inline{position:static!important;bottom:auto!important;right:auto!important;' +
       'padding:9px 16px!important;font-size:14px!important;box-shadow:none!important}',
     '.sf-admin-menu-wrap{position:relative;display:inline-flex}',
@@ -174,7 +174,7 @@
     if (adminMenuBtn) adminMenuBtn.setAttribute('aria-expanded', 'false');
   }
   function fixAdminBar() {
-    var bar = $('#admin-header-controls');
+    if (window.__sfAdminSettled) return; var bar = $('#admin-header-controls');
     if (!bar) return;
     var wrap = $('.sf-admin-menu-wrap', bar);
     if (!wrap) {
@@ -229,12 +229,12 @@
     /* אזור אישי גלוי בשורה העליונה, לא כפתור צף שמכסה תוכן */
     var personal = $('#personal-btn');
     if (personal) {
-      personal.classList.add('sf-personal-inline');
+      if (!personal.classList.contains('sf-personal-inline')) personal.classList.add('sf-personal-inline');
       if (personal.parentNode !== bar) bar.insertBefore(personal, bar.firstChild);
     }
 
     /* סדר גלוי קבוע: אזור אישי → מצב מנהלת פעיל → ⚙️ ניהול → יציאה */
-    var apWrap = document.querySelector('.ap-wrap'); if (apWrap && apWrap.parentNode !== bar) bar.appendChild(apWrap); orderNodes(bar, [personal, status, apWrap, wrap, logout]);
+    var apWrap = document.querySelector('.ap-wrap'); if (apWrap && apWrap.parentNode !== bar) bar.appendChild(apWrap); if (status && !status.classList.contains('sf-admin-status')) status.classList.add('sf-admin-status'); if (logout && !logout.classList.contains('sf-admin-logout')) logout.classList.add('sf-admin-logout'); orderNodes(bar, [status, wrap, logout, personal, apWrap]); if (status && logout && personal && apWrap && personal.parentNode === bar && apWrap.parentNode === bar && (!inbox || inbox.parentNode === adminMenu)) window.__sfAdminSettled = 1;
   }
 
   /* ---------- 2. בחירת קובץ לשיעור: חיפוש + קיבוץ + פורמט ---------- */
@@ -1169,7 +1169,7 @@
   function init() {
     runAll();
     if (document.body && window.MutationObserver) {
-      sfObserver = new MutationObserver(function (muts) { if (applying) return; var relevant = muts.some(function (m) { var n = m.target; return !(n && n.closest && (n.closest('.ap-wrap') || n.closest('.sf-admin-menu'))); }); if (relevant) schedule(); }); sfObserver.observe(document.body, {
+      sfObserver = new MutationObserver(function (muts) { if (applying) return; var relevant = muts.some(function (m) { var n = m.target; return !(n && n.closest && (n.closest('.ap-wrap') || n.closest('#admin-header-controls') || n.closest('#personal-btn') || n.closest('.sf-admin-menu'))); }); if (relevant) schedule(); }); sfObserver.observe(document.body, {
         childList: true, subtree: true
       });
     }
