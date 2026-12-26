@@ -60,7 +60,7 @@
   css.id = 'sf-style';
   css.textContent = [
     /* 1. שורת מנהלת מקופלת + כפתורים לא דביקים */
-    '.ca-bar{position:static!important;top:auto!important}', '@media (max-width:640px){#admin-header-controls{min-height:92px}.ca-bar{min-height:92px}}',
+    '.ca-bar{position:static!important;top:auto!important}', '@media (max-width:640px){#admin-header-controls{min-height:92px;align-content:flex-start!important;row-gap:6px!important}#admin-header-controls>*{flex:0 0 auto!important;height:38px!important;max-height:38px!important;box-sizing:border-box!important}.ca-bar{min-height:46px!important;height:46px!important;align-items:center!important}.ca-bar>*{height:38px!important;box-sizing:border-box!important}}',
     '#personal-btn.sf-personal-inline{position:static!important;bottom:auto!important;right:auto!important;' +
       'padding:9px 16px!important;font-size:14px!important;box-shadow:none!important}',
     '.sf-admin-menu-wrap{position:relative;display:inline-flex}',
@@ -317,7 +317,7 @@
       search.type = 'search';
       search.placeholder = 'חיפוש קובץ לשיעור…';
       search.setAttribute('aria-label', 'חיפוש קובץ לשיעור');
-      row.insertBefore(search, select);
+      if(search.parentNode!==row||search.nextElementSibling!==select)row.insertBefore(search,select);
       search.addEventListener('input', function () {
         var q = norm(search.value);
         $$('optgroup', select).forEach(function (og) {
@@ -390,7 +390,7 @@
         var titleBlock = h5.parentNode;
         var previewWrap = titleBlock.previousElementSibling;
         if (previewWrap && titleBlock.parentNode) {
-          titleBlock.parentNode.insertBefore(titleBlock, previewWrap);
+          if(titleBlock.nextElementSibling!==previewWrap)titleBlock.parentNode.insertBefore(titleBlock,previewWrap);
           titleBlock.style.display = 'flex';
           titleBlock.style.alignItems = 'center';
           titleBlock.style.gap = '6px';
@@ -668,7 +668,7 @@
   function fixSearch() {
     var input = $('#global-site-search-input');
     if (!input) return;
-    input.placeholder = 'חיפוש: אות, ניקוד, דף או משחק…';
+    if(input.placeholder!=='חיפוש: אות, ניקוד, דף או משחק…')input.placeholder='חיפוש: אות, ניקוד, דף או משחק…';
     /* מחליפים את מטפל החיפוש של האתר בגרסה החכמה, באותו ממשק בדיוק */
     if (!window.__sfSmartSearchInstalled) {
       window.__sfSmartSearchInstalled = 1;
@@ -676,7 +676,7 @@
         safe('smart-search', function () { renderSmartSearch(raw); });
       };
     }
-    if (input.value && input.value.trim()) renderSmartSearch(input.value);
+    if(input.value&&input.value.trim()&&input.dataset.sfQ!==input.value){input.dataset.sfQ=input.value;renderSmartSearch(input.value);}
   }
 
   /* ---------- 5. בלי "0 קבצים" לפני טעינה ---------- */
@@ -770,8 +770,8 @@
       search.placeholder = 'חיפוש שם תלמיד/ה או קבוצה…';
       search.setAttribute('aria-label', 'חיפוש שם תלמיד או קבוצה');
       var head = $('.p-head', panel);
-      if (head && head.parentNode) head.parentNode.insertBefore(search, head.nextSibling);
-      else wrap.insertBefore(search, wrap.firstChild);
+      if(head&&head.parentNode&&search.previousElementSibling!==head)head.parentNode.insertBefore(search,head.nextSibling);
+      else if(search.parentNode!==wrap)wrap.insertBefore(search,wrap.firstChild);
       search.addEventListener('input', function (e) {
         e.stopPropagation();
         var q = norm(search.value);
@@ -795,7 +795,7 @@
       btn.setAttribute('aria-expanded', 'false');
       var menu = make('div', 'sf-folder-menu');
       menu.hidden = true;
-      b.parentNode.insertBefore(wrapM, b);
+      if(wrapM.parentNode!==b.parentNode||wrapM.nextElementSibling!==b)b.parentNode.insertBefore(wrapM,b);
       menu.appendChild(b);
       wrapM.appendChild(btn);
       wrapM.appendChild(menu);

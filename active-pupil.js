@@ -230,7 +230,7 @@
   }
 
   /* ---------- אימות מנהלת + תיקיות ---------- */
-  function init() {
+  function start(){init();var lastTry=Date.now();setInterval(function(){var bar=document.getElementById('admin-header-controls');if(!bar)return;var wrap=document.querySelector('.ap-wrap');if(wrap&&wrap.parentNode===bar)return;if(isAdminVerified){ensureChip();return;}if(Date.now()-lastTry>4000){lastTry=Date.now();init();}},1500);} function init() {
     fetch('/api/personal', { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error('not admin'); return r.json(); })
       .then(function (data) {
@@ -243,7 +243,7 @@
         isAdminVerified = false;
         folders = [];
       });
-    if (document.body && window.MutationObserver) {
+    if (document.body && window.MutationObserver && !window.__apObserver) { window.__apObserver=true;
       var scheduled = false;
       new window.MutationObserver(function () {
         if (scheduled) return;
@@ -256,6 +256,6 @@
       }).observe(document.body, { childList: true, subtree: true });
     }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();

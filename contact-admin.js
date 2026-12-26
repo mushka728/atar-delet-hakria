@@ -286,7 +286,7 @@
         }
         const data = await res.json().catch(() => ({}));
         adminMessages = Array.isArray(data.messages) ? data.messages : [];
-        inboxBtn.hidden = false;
+        if(inboxBtn.hidden)inboxBtn.hidden=false;
         updateInboxButton();
         if (openAfter) {
           renderInbox();
