@@ -60,7 +60,7 @@
   css.id = 'sf-style';
   css.textContent = [
     /* 1. שורת מנהלת מקופלת + כפתורים לא דביקים */
-    '.ca-bar{position:static!important;top:auto!important}',
+    '.ca-bar{position:static!important;top:auto!important}', '@media (max-width:640px){#admin-header-controls{min-height:92px}.ca-bar{min-height:92px}}',
     '#personal-btn.sf-personal-inline{position:static!important;bottom:auto!important;right:auto!important;' +
       'padding:9px 16px!important;font-size:14px!important;box-shadow:none!important}',
     '.sf-admin-menu-wrap{position:relative;display:inline-flex}',
@@ -218,7 +218,7 @@
       var t = txt(node);
       if (t.indexOf('מצב מנהלת פעיל') !== -1) { status = node; return; }
       if (oc.indexOf('logoutAdmin') !== -1 || t.indexOf('יציאת מנהל') !== -1) { logout = node; return; }
-      if (node.id === 'personal-btn') return; /* מטופל למטה */
+      if (node.id === 'personal-btn' || (node.classList && node.classList.contains('ap-wrap'))) return; /* מטופל למטה */
       if (node.tagName === 'BUTTON' || node.tagName === 'INPUT') adminMenu.appendChild(node);
     });
 
@@ -234,7 +234,7 @@
     }
 
     /* סדר גלוי קבוע: אזור אישי → מצב מנהלת פעיל → ⚙️ ניהול → יציאה */
-    orderNodes(bar, [personal, status, wrap, logout]);
+    var apWrap = document.querySelector('.ap-wrap'); if (apWrap && apWrap.parentNode !== bar) bar.appendChild(apWrap); orderNodes(bar, [personal, status, apWrap, wrap, logout]);
   }
 
   /* ---------- 2. בחירת קובץ לשיעור: חיפוש + קיבוץ + פורמט ---------- */
@@ -1142,7 +1142,7 @@
   }
 
   /* ---------- הפעלה + מעקב ---------- */
-  function runAll() {
+  function runAll() { if (applying) return; applying = true; if (sfObserver) sfObserver.disconnect(); try { runAllInner(); } finally { applying = false; if (sfObserver && document.body) sfObserver.observe(document.body, { childList: true, subtree: true }); } } function runAllInner() {
     safe('admin-bar', fixAdminBar);
     safe('file-select', fixFileSelects);
     safe('file-cards', fixFileCards);
@@ -1159,7 +1159,7 @@
     safe('done-marks', fixDoneMarks);
   }
 
-  var scheduled = false;
+  var scheduled = false; var applying = false; var sfObserver = null;
   function schedule() {
     if (scheduled) return;
     scheduled = true;
@@ -1169,7 +1169,7 @@
   function init() {
     runAll();
     if (document.body && window.MutationObserver) {
-      new MutationObserver(schedule).observe(document.body, {
+      sfObserver = new MutationObserver(function (muts) { if (applying) return; var relevant = muts.some(function (m) { var n = m.target; return !(n && n.closest && (n.closest('.ap-wrap') || n.closest('.sf-admin-menu'))); }); if (relevant) schedule(); }); sfObserver.observe(document.body, {
         childList: true, subtree: true
       });
     }

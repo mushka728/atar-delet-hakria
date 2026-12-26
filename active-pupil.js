@@ -114,11 +114,11 @@
   function renderChip() {
     if (!chip) return;
     var active = getActive();
-    chip.textContent = active ? '👤 ' + active.name + ' ✓' : '👤 תלמיד פעיל';
+    var name = active ? active.name : ''; var t = name ? '👤 ' + name + ' ✓' : '👤 תלמיד פעיל'; if (chip.textContent !== t) chip.textContent = t; if (chip.getAttribute('data-ap-name') !== name) chip.setAttribute('data-ap-name', name);
     chip.classList.toggle('ap-empty', !active);
-    chip.title = active
+    var ti = active
       ? 'תלמיד פעיל: ' + active.name + ' — לחצי להחלפה או יציאה'
-      : 'בחירת תלמיד פעיל';
+      : 'בחירת תלמיד פעיל'; if (chip.title !== ti) chip.title = ti;
   }
   function renderMenu() {
     if (!menu) return;
@@ -196,7 +196,7 @@
     if (!isAdminVerified) return;
     var bar = document.getElementById('admin-header-controls');
     if (!bar) return; /* עמוד כלי — אין צ'יפ, רק מילוי שם */
-    if (wrap && wrap.parentNode === bar) { renderChip(); return; }
+    if (wrap && wrap.parentNode === bar) { var curA = getActive(); var curName = curA ? curA.name : ''; if (!chip || chip.getAttribute('data-ap-name') !== curName) renderChip(); return; }
     wrap = document.createElement('span');
     wrap.className = 'ap-wrap';
     chip = document.createElement('button');

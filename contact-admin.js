@@ -232,7 +232,7 @@
     const inboxModal = createModal('📥 הודעות שהתקבלו');
 
     function updateInboxButton() {
-      inboxBtn.textContent = '📥 הודעות שהתקבלו' + (adminMessages.length ? ' (' + adminMessages.length + ')' : '');
+      const inboxLabel = '📥 הודעות שהתקבלו' + (adminMessages.length ? ' (' + adminMessages.length + ')' : ''); if (inboxBtn.textContent !== inboxLabel) inboxBtn.textContent = inboxLabel;
     }
 
     function renderInbox() {
