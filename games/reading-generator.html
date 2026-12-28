@@ -1160,4 +1160,4 @@ async function buildPdfBytes(sheet){
 
 updateCounts();
 initSimplified();
-</script><script src="/personal-bridge.js"></script></body></html>
+</script><script src="/personal-bridge.js"></script><script>/* ספירת פתיחת משחק/כלי */(function(){try{var T={'/api/game/alef':'משחק האות א','/api/game/assessment':'מבדק קריאה','/api/game/reading-generator':'מחולל דפי תרגול קריאה','/api/game/big-hat':'הכובע הגדול — תרגול אינטראקטיבי','/api/game/pyramid-practice':'תרגול אינטראקטיבי — סיפורי פירמידה'};var t=T[location.pathname];if(!t)return;if(location.pathname==='/api/game/pyramid-practice'){var s=new URLSearchParams(location.search).get('story');if(s)t+=' — סיפור '+s;}var k='dh_game_counted_'+location.pathname;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}fetch('/api/stats/event',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'game',fileId:location.pathname.split('/').pop(),title:t})}).catch(function(){});}catch(e){}})();</script></body></html>
