@@ -34,7 +34,7 @@ function openMenu(label,url,text){
  menu.appendChild(box);menu.onclick=function(e){if(e.target===menu)closeMenu();};
  document.body.appendChild(menu);
 }
-function share(label,cat){
+function share(label,cat){ try{if(window.countSiteEvent)window.countSiteEvent('share',{id:'cat_'+cat,title:label});}catch(e){}
  var url=urlFor(cat);
  var text=label+' באתר דלת הקריאה: '+url+' (הקישור נפתח למי שיש גישה לאתר)';
  var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>0&&window.innerWidth<900);
