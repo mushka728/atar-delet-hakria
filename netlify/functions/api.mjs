@@ -143,7 +143,7 @@ function locked() {
 }
 
 
-const EVENT_LABELS = { entry: 'כניסה לאתר', print: 'הדפסה', download: 'הורדה', pdf: 'לחיצת PDF' };
+const EVENT_LABELS = { entry: 'כניסה לאתר', print: 'הדפסה', download: 'הורדה', pdf: 'לחיצת PDF', link: 'כניסה לקישור', share: 'שיתוף', game: 'פתיחת משחק' };
 
 // Sends one notification email per counted event, when the admin configured
 // RESEND_API_KEY and NOTIFY_EMAIL in Netlify. No user details are included.
@@ -223,10 +223,10 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
       if (isAdmin(req)) return json({ ok: true, counted: false });
       const body = await req.json().catch(() => ({}));
       const type = String(body.type || '');
-      if (!['entry', 'print', 'download', 'pdf', 'link'].includes(type)) return error('סוג ספירה לא תקין.');
+      if (!['entry', 'print', 'download', 'pdf', 'link', 'share', 'game'].includes(type)) return error('סוג ספירה לא תקין.');
       const fileId = type === 'entry' ? '' : (sanitizeId(String(body.fileId || '')) || '');
       const title = type === 'entry' ? '' : String(body.title || '').trim().slice(0, 120);
-      if (type === 'link') { await store().setJSON(`${LINK_CLICKS_PREFIX}${crypto.randomBytes(9).toString('hex')}.json`, { type, fileId, title }); return json({ ok: true, counted: true }); } const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
+      if (type === 'link') { const linkEvent = { type, fileId, title, at: Date.now() }; await store().setJSON(`${LINK_CLICKS_PREFIX}${crypto.randomBytes(9).toString('hex')}.json`, linkEvent); await notifyByEmail(linkEvent); return json({ ok: true, counted: true }); } const key = `${STATS_PREFIX}${Date.now()}-${crypto.randomBytes(6).toString('hex')}.json`;
       const event = { type, fileId, title, at: Date.now() };
       await store().setJSON(key, event);
       await notifyByEmail(event);
@@ -235,7 +235,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
 
     if (path === '/api/stats' && method === 'GET') {
       if (!isAdmin(req)) return error('נדרשת כניסת מנהלת.', 401);
-      const totals = { entry: 0, print: 0, download: 0, pdf: 0, link: 0 };
+      const totals = { entry: 0, print: 0, download: 0, pdf: 0, link: 0, share: 0, game: 0 };
       const pages = new Map();
       let since = null;
       const listing = { blobs: [...((await store().list({ prefix: STATS_PREFIX })).blobs || []), ...((await store().list({ prefix: LINK_CLICKS_PREFIX })).blobs || [])] };
@@ -246,7 +246,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
         if (event.at && (!since || event.at < since)) since = event.at;
         if (event.type !== 'entry') {
           const key = event.fileId || event.title || 'unknown';
-          const page = pages.get(key) || { fileId: key, title: event.title || key, print: 0, download: 0, pdf: 0, link: 0 };
+          const page = pages.get(key) || { fileId: key, title: event.title || key, print: 0, download: 0, pdf: 0, link: 0, share: 0, game: 0 };
           if (event.title) page.title = event.title;
           page[event.type] += 1;
           pages.set(key, page);
@@ -255,7 +255,7 @@ async function notifyMessageByEmail(entry) { const apiKey = process.env.RESEND_A
       return json({
         totals,
         since,
-        pages: [...pages.values()].sort((a, b) => (b.print + b.download + b.pdf + b.link) - (a.print + a.download + a.pdf + a.link)),
+        pages: [...pages.values()].sort((a, b) => (b.print + b.download + b.pdf + b.link + (b.share || 0) + (b.game || 0)) - (a.print + a.download + a.pdf + a.link + (a.share || 0) + (a.game || 0))),
       });
     }
 
