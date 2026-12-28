@@ -190,7 +190,7 @@
         btn.disabled = true;
         var label = btn.textContent;
         btn.textContent = 'מכינה PDF…';
-        savePdf(a).catch(function () {
+        savePdf(a).then(function () { try { if (window.countSiteEvent) window.countSiteEvent('pdf', { id: '', title: baseName(a.getAttribute('download') || '') }); } catch (e) { /* counting must never block the PDF */ } }).catch(function () {
           alert('לא הצלחנו ליצור PDF מהתמונה הזו. אפשר להוריד אותה כרגיל.');
         }).then(function () {
           btn.disabled = false;
