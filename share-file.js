@@ -42,7 +42,7 @@
     return { anchor: t.anchor, isFile: t.isFile, href: href, url: url, title: title, fileName: fileName };
   }
 
-  function baseName(title) {
+  function countShare(info) {    try {      if (window.countSiteEvent) window.countSiteEvent('share', { id: '', title: info.title });    } catch (e) { /* counting must never block sharing */ }  }  function baseName(title) {
     var n = title.replace(/\.[a-z0-9]{2,5}$/i, '').trim();
     return n || 'דלת-הקריאה';
   }
@@ -148,15 +148,15 @@
     var copy = document.createElement('button');
     copy.type = 'button';
     copy.textContent = '🔗 העתקת קישור';
-    copy.addEventListener('click', function () { copyLink(info.url, copy); });
+    copy.addEventListener('click', function () { countShare(info); copyLink(info.url, copy); });
     [wa, mail, copy].forEach(function (el) {
       el.style.cssText = 'display:block;width:100%;box-sizing:border-box;text-align:right;background:none;border:none;padding:10px 14px;border-radius:10px;color:#4a3520;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit;';
       el.addEventListener('mouseenter', function () { el.style.background = '#faf3e3'; });
       el.addEventListener('mouseleave', function () { el.style.background = 'none'; });
       menu.appendChild(el);
     });
-    wa.addEventListener('click', function () { setTimeout(closeMenu, 300); });
-    mail.addEventListener('click', function () { setTimeout(closeMenu, 300); });
+    wa.addEventListener('click', function () { countShare(info); setTimeout(closeMenu, 300); });
+    mail.addEventListener('click', function () { countShare(info); setTimeout(closeMenu, 300); });
     document.body.appendChild(menu);
     var r = btn.getBoundingClientRect();
     var w = menu.offsetWidth;
@@ -176,7 +176,7 @@
   function onShareClick(btn) {
     var info = current;
     if (!info) return;
-    if (!navigator.share) { showMenu(btn, info); return; }
+    if (!navigator.share) { showMenu(btn, info); return; } countShare(info);
     var shareText = info.title + ' — מדלת הקריאה';
     function shareUrl() {
       return navigator.share({ title: info.title, text: shareText, url: info.url });
