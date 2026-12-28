@@ -190,8 +190,8 @@ const VOWEL_GROUPS=[
  {id:'shuruk',label:'שורוק־קובוץ',marks:['\u05bb'],syllables:['\u05d5\u05bc','\u05bb']}
 ];
 function allowedMarks(groups){const set=new Set(['\u05b2']);VOWEL_GROUPS.forEach(g=>{if(groups.includes(g.id))g.marks.forEach(m=>set.add(m));});return set;}
-function textFitsVowels(text,groups){const a=allowedMarks(groups);for(const c of text){const code=c.codePointAt(0);if(code>=0x5b0&&code<=0x5bb&&!a.has(c))return false;}return true;}
-function missingGroupCount(text,groups){return VOWEL_GROUPS.filter(g=>!groups.includes(g.id)&&[...text].some(c=>g.marks.includes(c))).length;}
+/* שורוק מלא נכתב ו + דגש (וּ): הדגש (U+05BC) מחוץ לטווח סימני הניקוד (U+05B0–U+05BB) ש־textFitsVowels סורק, ולכן וּ נבדק כצירוף נפרד. */ function hasShuruk(text){return text.includes('\u05d5\u05bc');} function groupInText(text,g){return g.id==='shuruk'?(hasShuruk(text)||[...text].some(c=>g.marks.includes(c))):[...text].some(c=>g.marks.includes(c));} function textFitsVowels(text,groups){if(!groups.includes('shuruk')&&hasShuruk(text))return false;const a=allowedMarks(groups);for(const c of text){const code=c.codePointAt(0);if(code>=0x5b0&&code<=0x5bb&&!a.has(c))return false;}return true;}
+function missingGroupCount(text,groups){return VOWEL_GROUPS.filter(g=>!groups.includes(g.id)&&groupInText(text,g)).length;}
 function pickByVowels(pool,groups,n){
  const fit=pool.filter(t=>textFitsVowels(t,groups));
  if(fit.length>=n)return{items:shuffle(fit).slice(0,n),fitCount:fit.length,completed:0};
@@ -318,7 +318,7 @@ function addExtra(){
  if(existing.includes(text))return fail('זה כבר נמצא במאגר.');
  (type==='sent'?extra.sents:extra.words).push({text});saveExtra();updateCounts();
  document.getElementById('addText').value='';
- const groups=VOWEL_GROUPS.filter(g=>g.id==='kp'||[...text].some(c=>g.marks.includes(c))).map(g=>g.label).join(', ');
+ const groups=VOWEL_GROUPS.filter(g=>g.id==='kp'||groupInText(text,g)).map(g=>g.label).join(', ');
  msg.textContent=`✅ נוסף למאגר. יופיע כשהתנועות האלה מסומנות: ${groups}.`;msg.style.color='#D47A8E';generate();
 }
 function clearExtra(){extra={words:[],sents:[]};saveExtra();updateCounts();
